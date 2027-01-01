@@ -11,7 +11,6 @@ import {
   MessageCircle,
   GraduationCap,
   ChevronDown,
-  Sparkles,
   Lock,
   ArrowRight,
   CheckCircle2,
@@ -33,64 +32,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuthStore } from "@/stores/auth";
 import { api } from "@/services/api";
 import { cn } from "@/lib/utils";
-
-// Landing page features (for non-authenticated users)
-const landingFeatures = [
-  {
-    href: "/vault",
-    icon: Shield,
-    title: "The Vault",
-    description: "Anonymous discussions. Your name is never shown to other users.",
-    iconBg: "bg-primary/10",
-    iconColor: "text-primary",
-    accentBorder: "border-t-primary",
-  },
-  {
-    href: "/marketplace",
-    icon: ShoppingBag,
-    title: "Marketplace",
-    description: "Buy and sell with verified students only.",
-    iconBg: "bg-blue-50",
-    iconColor: "text-blue-600",
-    accentBorder: "border-t-blue-500",
-  },
-  {
-    href: "/quests",
-    icon: Users,
-    title: "Side Quests",
-    description: "Find gym partners, study buddies, and more.",
-    iconBg: "bg-emerald-50",
-    iconColor: "text-emerald-600",
-    accentBorder: "border-t-emerald-500",
-  },
-  {
-    href: "/messages",
-    icon: MessageCircle,
-    title: "Messaging",
-    description: "Request-based DMs. You control who can reach you.",
-    iconBg: "bg-cyan-50",
-    iconColor: "text-cyan-600",
-    accentBorder: "border-t-cyan-500",
-  },
-  {
-    href: "/courses",
-    icon: GraduationCap,
-    title: "Link Up",
-    description: "Join course chats and connect with classmates.",
-    iconBg: "bg-violet-50",
-    iconColor: "text-violet-600",
-    accentBorder: "border-t-violet-500",
-  },
-  {
-    href: "/gigs",
-    icon: Briefcase,
-    title: "Quick Gigs",
-    description: "Find or offer services within the York community.",
-    iconBg: "bg-amber-50",
-    iconColor: "text-amber-600",
-    accentBorder: "border-t-amber-500",
-  },
-];
+import { LandingView } from "@/components/home/LandingView";
 
 // Dashboard features (for authenticated users)
 const dashboardFeatures = [
@@ -98,81 +40,49 @@ const dashboardFeatures = [
     href: "/vault",
     icon: Shield,
     title: "The Vault",
-    subtitle: "Anonymous Forum",
     description: "Share thoughts anonymously. Vent, confess, or discuss sensitive topics without judgment.",
-    iconBg: "bg-primary/10",
-    iconColor: "text-primary",
     statKey: "vault_posts_today" as const,
     statLabel: "posts today",
-    statColor: "text-primary",
   },
   {
     href: "/marketplace",
     icon: ShoppingBag,
     title: "Marketplace",
-    subtitle: "Buy & Sell",
     description: "Trade textbooks, furniture, and electronics with verified York students.",
-    iconBg: "bg-blue-50",
-    iconColor: "text-blue-600",
     statKey: "marketplace_listings" as const,
     statLabel: "active listings",
-    statColor: "text-blue-600",
   },
   {
     href: "/quests",
     icon: Users,
     title: "Side Quests",
-    subtitle: "Find Partners",
     description: "Connect for gym sessions, study groups, coffee meetups, or campus events.",
-    iconBg: "bg-emerald-50",
-    iconColor: "text-emerald-600",
     statKey: "side_quests_active" as const,
     statLabel: "active quests",
-    statColor: "text-emerald-600",
   },
   {
     href: "/courses",
     icon: GraduationCap,
     title: "Link Up",
-    subtitle: "Class & Residence Discussions",
     description: "Join course-specific rooms for study groups and Q&A, plus a dedicated chat for on-campus residence.",
-    iconBg: "bg-violet-50",
-    iconColor: "text-violet-600",
     statKey: "total_courses" as const,
     statLabel: "courses",
-    statColor: "text-violet-600",
   },
   {
     href: "/messages",
     icon: MessageCircle,
     title: "Messages",
-    subtitle: "Direct Messages",
     description: "Private conversations with other students in your York community.",
-    iconBg: "bg-cyan-50",
-    iconColor: "text-cyan-600",
     statKey: "total_users" as const,
     statLabel: "students",
-    statColor: "text-cyan-600",
   },
   {
     href: "/gigs",
     icon: Briefcase,
     title: "Quick Gigs",
-    subtitle: "Find or Offer Help",
     description: "Find help or offer your services to verified York University students.",
-    iconBg: "bg-amber-50",
-    iconColor: "text-amber-600",
     statKey: "active_gigs" as const,
     statLabel: "active gigs",
-    statColor: "text-amber-600",
-  },
-];
-
-const comingSoonFeatures = [
-  {
-    icon: Sparkles,
-    title: "Events",
-    description: "Discover campus happenings",
   },
 ];
 
@@ -184,79 +94,44 @@ const quickStartSteps = [
   { step: 5, title: "Find activity partners", description: "Join or create quests", href: "/quests" },
 ];
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.05 },
-  },
-};
+type DashboardStats = Record<(typeof dashboardFeatures)[number]["statKey"], number>;
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.4 },
-  },
-};
-
-// Feature Card for Dashboard
-function FeatureCard({
-  feature,
-  stats,
-}: {
-  feature: (typeof dashboardFeatures)[0];
-  stats?: {
-    marketplace_listings: number;
-    side_quests_active: number;
-    total_courses: number;
-    vault_posts_today: number;
-    total_users: number;
-    active_gigs: number;
-  };
-}) {
+function FeatureCard({ feature, stats }: { feature: (typeof dashboardFeatures)[number]; stats?: DashboardStats }) {
   const statValue = stats?.[feature.statKey];
   const Icon = feature.icon;
 
   return (
-    <Link href={feature.href}>
-      <motion.div
-        whileHover={{ y: -2, boxShadow: "0 8px 24px rgba(0,0,0,0.08)" }}
-        whileTap={{ scale: 0.99 }}
-        transition={{ duration: 0.2 }}
-        className="group h-full rounded-xl p-5 cursor-pointer bg-white border border-gray-100 shadow-sm transition-all duration-200"
-      >
-        {/* Header */}
-        <div className="flex items-start justify-between mb-4">
-          <div className={cn("p-2.5 rounded-lg", feature.iconBg)}>
-            <Icon className={cn("w-5 h-5", feature.iconColor)} />
-          </div>
-          {statValue !== undefined && (
-            <div className="text-right">
-              <p className={cn("text-xl font-bold", feature.statColor)}>
-                {statValue.toLocaleString()}
-              </p>
-              <p className="text-[10px] text-gray-400 uppercase tracking-wider font-medium">
-                {feature.statLabel}
-              </p>
-            </div>
-          )}
-        </div>
+    <Link
+      href={feature.href}
+      className="group flex h-full gap-4 rounded-xl border border-gray-200 bg-white p-5 transition-colors hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-primary"
+    >
+      <Icon aria-hidden className="mt-0.5 size-6 shrink-0 text-primary" strokeWidth={1.75} />
+      <div className="min-w-0 flex-1">
+        <h2 className="text-lg font-semibold text-foreground">{feature.title}</h2>
+        <p className="mt-1 text-[15px] leading-relaxed text-gray-600">{feature.description}</p>
+        {/* An empty count says nothing useful, so it's left out */}
+        {statValue ? (
+          <p className="mt-3 text-sm font-medium text-gray-500">
+            {statValue.toLocaleString()} {feature.statLabel}
+          </p>
+        ) : null}
+      </div>
+      <ArrowRight aria-hidden className="mt-1 size-4 shrink-0 text-gray-400 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+    </Link>
+  );
+}
 
-        {/* Content */}
-        <div className="space-y-0.5 mb-2">
-          <h3 className="text-sm font-semibold text-gray-900">{feature.title}</h3>
-          <p className="text-xs text-gray-400">{feature.subtitle}</p>
-        </div>
-        <p className="text-sm text-gray-500 leading-relaxed mb-4">{feature.description}</p>
-
-        {/* Open link */}
-        <div className="flex items-center gap-1.5 text-sm text-gray-400 group-hover:text-primary transition-colors">
-          <span>Open</span>
-          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-        </div>
-      </motion.div>
+// Invitation to the campus game
+function CampusCard() {
+  return (
+    <Link href="/campus" className="group relative isolate flex min-h-[220px] items-end overflow-hidden rounded-xl bg-[#2a1a16] p-6 sm:p-8">
+      <Image src="/images/home/game-vari.webp" alt="" fill sizes="(min-width: 1152px) 1120px, 100vw" className="-z-10 object-cover object-[50%_45%]" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 to-black/5" />
+      <div className="text-white">
+        <h2 className="text-2xl font-bold sm:text-3xl">Campus Explorer</h2>
+        <p className="mt-1 max-w-md text-white/90">Walk the Keele campus in 3D and find its landmarks and stories.</p>
+      </div>
+      <ArrowRight aria-hidden className="ml-auto size-6 shrink-0 text-white transition-transform group-hover:translate-x-1" />
     </Link>
   );
 }
@@ -496,283 +371,29 @@ function DashboardView() {
 
   const firstName = user?.name?.split(" ")[0] || "there";
 
-  const topRowFeatures = dashboardFeatures.slice(0, 3);
-  const bottomRowFeatures = dashboardFeatures.slice(3);
-
   return (
-    <main className="min-h-screen bg-gray-50 pt-16">
-      <div className="container mx-auto px-4 py-8 max-w-6xl">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="mb-8"
-        >
-          <h1 className="text-2xl font-semibold text-gray-900">Hi, {firstName}</h1>
-        </motion.div>
+    <div className="min-h-screen bg-gray-50 pt-16">
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
+        <h1 className="mb-6 text-3xl font-bold text-foreground sm:text-4xl">Hi, {firstName}</h1>
 
-        {/* Top Row */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="grid gap-4 grid-cols-1 md:grid-cols-3 mb-4"
-        >
-          {topRowFeatures.map((feature) => (
-            <motion.div key={feature.href} variants={itemVariants}>
-              <FeatureCard feature={feature} stats={stats} />
-            </motion.div>
+        <div className="mb-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {dashboardFeatures.map((feature) => (
+            <FeatureCard key={feature.href} feature={feature} stats={stats} />
           ))}
-        </motion.div>
+        </div>
 
-        {/* Bottom Row */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="grid gap-4 grid-cols-1 md:grid-cols-3 mb-10"
-        >
-          {bottomRowFeatures.map((feature) => (
-            <motion.div key={feature.href} variants={itemVariants}>
-              <FeatureCard feature={feature} stats={stats} />
-            </motion.div>
-          ))}
-        </motion.div>
+        <div className="mb-10">
+          <CampusCard />
+        </div>
 
-        {/* Coming Soon */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3 }}
-          className="mb-8"
-        >
-          <div className="flex items-center gap-4 mb-5">
-            <div className="h-px flex-1 bg-gray-200" />
-            <span className="text-xs font-medium text-gray-400 uppercase tracking-widest">Coming Soon</span>
-            <div className="h-px flex-1 bg-gray-200" />
-          </div>
-          <div className="flex justify-center">
-            {comingSoonFeatures.map((feature) => {
-              const Icon = feature.icon;
-              return (
-                <div
-                  key={feature.title}
-                  className="rounded-xl p-6 text-center bg-white border border-gray-100 shadow-sm max-w-xs"
-                >
-                  <div className="w-10 h-10 mx-auto mb-3 rounded-lg bg-gray-50 flex items-center justify-center">
-                    <Icon className="w-5 h-5 text-gray-400" />
-                  </div>
-                  <h3 className="font-semibold text-gray-700 mb-1">{feature.title}</h3>
-                  <p className="text-sm text-gray-400">{feature.description}</p>
-                </div>
-              );
-            })}
-          </div>
-        </motion.div>
-
-        {/* Collapsible Sections */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4 }}
-          className="space-y-3 mb-8"
-        >
+        <div className="mb-8 space-y-3">
           <QuickStartGuide />
           <FeedbackForm />
-        </motion.div>
+        </div>
 
         <SafetyBanner />
       </div>
-    </main>
-  );
-}
-
-// York U campus images for hero carousel
-const heroImages = [
-  "/images/vari-drone.jpg",
-  "/images/york-u-new-student-centre-2-cannon-design-1300x700-1.jpg",
-  "/images/bergeron5-1024x683.jpg",
-  "/images/library_atrium3-1.jpg",
-];
-
-const YORKU_LOGO = "/images/download.png";
-
-// Landing View (non-authenticated users)
-function LandingView() {
-  const [imgIndex, setImgIndex] = useState(0);
-
-  // Cycle background image every 6 seconds
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setImgIndex((i) => (i + 1) % heroImages.length);
-    }, 6000);
-    return () => clearInterval(timer);
-  }, []);
-
-  return (
-    <main className="min-h-screen bg-white">
-      {/* ── Hero Section with campus background ── */}
-      <div className="relative overflow-hidden" style={{ minHeight: "92vh" }}>
-
-        {/* Campus background images — crossfade */}
-        {heroImages.map((src, i) => (
-          <motion.div
-            key={src}
-            animate={{ opacity: i === imgIndex ? 1 : 0 }}
-            transition={{ duration: 1.2 }}
-            className="absolute inset-0"
-            style={{ zIndex: 0 }}
-          >
-            <Image
-              src={src}
-              alt="York University campus"
-              fill
-              className="hero-bg-img"
-              priority={i === 0}
-              sizes="100vw"
-            />
-          </motion.div>
-        ))}
-
-        {/* Dark gradient overlay for text readability */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/50 to-black/70" style={{ zIndex: 1 }} />
-
-        {/* Content */}
-        <div className="relative flex flex-col items-center justify-center text-center px-6 pt-32 pb-24 min-h-[92vh]" style={{ zIndex: 2 }}>
-
-          {/* York U Official Logo Badge */}
-          <motion.div
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="mb-8"
-          >
-            <div className="inline-flex items-center gap-3 bg-white rounded-2xl px-5 py-3 shadow-lg">
-              <Image
-                src={YORKU_LOGO}
-                alt="York University"
-                width={80}
-                height={64}
-                className="object-contain"
-              />
-              <div className="w-px h-8 bg-gray-200" />
-              <span className="text-gray-600 text-sm font-medium tracking-wide">Student Community</span>
-            </div>
-          </motion.div>
-
-          {/* Title */}
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-white max-w-3xl"
-          >
-            Your Campus.{" "}
-            <span className="text-[#ff4d6b]">Your Community.</span>
-          </motion.h1>
-
-          {/* Subtitle */}
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.35 }}
-            className="mt-6 text-lg leading-8 text-white/75 max-w-xl"
-          >
-            The exclusive platform for York University students.
-            Connect, trade, and build lasting friendships in a safe, verified community.
-          </motion.p>
-
-          {/* CTA Buttons */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.45 }}
-            className="mt-10 flex items-center gap-4"
-          >
-            <Button
-              size="lg"
-              className="bg-primary hover:bg-york-red-dark text-white px-8 shadow-lg text-base"
-              asChild
-            >
-              <Link href="/auth/signup">Get Started</Link>
-            </Button>
-            <Button
-              size="lg"
-              className="bg-white/15 hover:bg-white/25 text-white border border-white/30 px-8 text-base backdrop-blur-sm"
-              asChild
-            >
-              <Link href="/auth/login">Sign In</Link>
-            </Button>
-          </motion.div>
-
-          {/* Verified badge */}
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.6 }}
-            className="mt-8 text-sm text-white/50"
-          >
-            Verified with <span className="text-white/80 font-medium">@yorku.ca</span> or{" "}
-            <span className="text-white/80 font-medium">@my.yorku.ca</span> email
-          </motion.p>
-
-          {/* Image indicator dots */}
-          <div className="absolute bottom-8 flex gap-2">
-            {heroImages.map((_, i) => (
-              <button
-                key={i}
-                onClick={() => setImgIndex(i)}
-                className={cn(
-                  "w-2 h-2 rounded-full transition-all duration-300",
-                  i === imgIndex ? "bg-white w-6" : "bg-white/40"
-                )}
-              />
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* ── Feature Cards Section ── */}
-      <div className="bg-gray-50 py-20 px-6">
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-80px" }}
-          className="mx-auto max-w-5xl"
-        >
-          {/* Section heading */}
-          <motion.div variants={itemVariants} className="text-center mb-12">
-            <h2 className="text-2xl font-bold text-gray-900 sm:text-3xl">Everything you need on campus</h2>
-            <p className="mt-3 text-gray-500">Six features built specifically for York U students.</p>
-          </motion.div>
-
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {landingFeatures.map((feature) => (
-              <motion.div key={feature.href} variants={itemVariants} className="h-full">
-                <Link href={feature.href} className="h-full block">
-                  <motion.div
-                    whileHover={{ y: -2, boxShadow: "0 8px 24px rgba(0,0,0,0.08)" }}
-                    transition={{ duration: 0.2 }}
-                    className={cn(
-                      "bg-white p-6 h-full rounded-xl border-t-2 border border-gray-100 cursor-pointer transition-all duration-200 shadow-sm",
-                      feature.accentBorder
-                    )}
-                  >
-                    <div className={cn("mb-4 inline-flex rounded-lg p-2.5", feature.iconBg)}>
-                      <feature.icon className={cn("h-5 w-5", feature.iconColor)} />
-                    </div>
-                    <h3 className="font-semibold text-gray-900">{feature.title}</h3>
-                    <p className="mt-1.5 text-sm text-gray-500">{feature.description}</p>
-                  </motion.div>
-                </Link>
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
-      </div>
-    </main>
+    </div>
   );
 }
 

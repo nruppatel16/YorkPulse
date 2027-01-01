@@ -67,7 +67,7 @@ export default function SetupPage() {
         <div className="w-16 h-16 mx-auto rounded-full bg-primary/10 flex items-center justify-center mb-4">
           <User className="w-8 h-8 text-primary" />
         </div>
-        <h1 className="text-2xl font-bold">What's your name?</h1>
+        <h1 className="text-3xl leading-tight font-bold">What's your name?</h1>
         <p className="text-gray-500">
           This is how other York students will see you on YorkPulse.
         </p>

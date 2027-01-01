@@ -25,6 +25,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
+import { SignInPrompt } from "@/components/page";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -130,31 +131,10 @@ export default function ProfilePage() {
   // Auth guard - MUST be after all hooks
   if (!isAuthenticated) {
     return (
-      <div className="container mx-auto px-4 py-6 max-w-2xl">
-        <div className="flex items-center gap-3 mb-8">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-            <User className="w-5 h-5 text-primary" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold">Profile</h1>
-            <p className="text-sm text-gray-400">Your account</p>
-          </div>
-        </div>
-        <div className="flex flex-col items-center justify-center py-16 text-center">
-          <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-6">
-            <User className="w-10 h-10 text-primary" />
-          </div>
-          <h2 className="text-xl font-semibold mb-2">Sign in to view your profile</h2>
-          <p className="text-gray-400 mb-6 max-w-md">
-            Manage your account and view your activity on YorkPulse.
-          </p>
-          <Link href="/auth/login">
-            <Button className="bg-primary hover:bg-york-red-dark">
-              Sign In to Continue
-            </Button>
-          </Link>
-        </div>
-      </div>
+      <SignInPrompt
+        title="Your profile"
+        description="Sign in to edit your profile and see your listings and quests."
+      />
     );
   }
 
@@ -318,7 +298,7 @@ export default function ProfilePage() {
         <User className="w-12 h-12 mx-auto text-gray-700 mb-4" />
         <p className="text-gray-400">Sign in to view your profile</p>
         <Button variant="link" asChild className="text-primary">
-          <Link href="/auth/login">Sign In</Link>
+          <Link href="/auth/login">Sign in</Link>
         </Button>
       </div>
     );
@@ -326,7 +306,7 @@ export default function ProfilePage() {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto px-4 py-6 max-w-2xl">
+      <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 md:py-10">
         <div className="flex items-center gap-4 mb-6">
           <Skeleton className="w-20 h-20 rounded-full" />
           <div>
@@ -340,12 +320,12 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-6 max-w-2xl">
+    <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 md:py-10">
       {/* Profile Header */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="p-6 rounded-xl bg-white border border-gray-100 shadow-sm mb-6"
+        className="p-6 rounded-xl bg-white border border-gray-200 mb-6"
       >
         <div className="flex items-start gap-4">
           <div className="relative group">
@@ -375,24 +355,24 @@ export default function ProfilePage() {
               <DropdownMenuContent align="start" className="w-48">
                 <DropdownMenuItem onClick={() => setIsCameraOpen(true)}>
                   <Camera className="w-4 h-4 mr-2" />
-                  Take Photo
+                  Take photo
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => fileInputRef.current?.click()}>
                   <Upload className="w-4 h-4 mr-2" />
-                  Upload Photo
+                  Upload photo
                 </DropdownMenuItem>
                 {user?.avatar_url && (
                   <DropdownMenuItem
                     onClick={handleRemoveAvatar}
                     disabled={isRemovingAvatar}
-                    className="text-red-700 focus:text-red-700"
+                    className="text-destructive focus:text-destructive"
                   >
                     {isRemovingAvatar ? (
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                     ) : (
                       <Trash2 className="w-4 h-4 mr-2" />
                     )}
-                    Remove Photo
+                    Remove photo
                   </DropdownMenuItem>
                 )}
               </DropdownMenuContent>
@@ -415,9 +395,9 @@ export default function ProfilePage() {
 
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-1 flex-wrap">
-              <h1 className="text-xl font-bold">{user?.name}</h1>
+              <h1 className="text-3xl leading-tight font-bold">{user?.name}</h1>
               {user?.name_verified && (
-                <Badge variant="secondary" className="bg-green-500/20 text-green-700">
+                <Badge variant="secondary" className="bg-gray-100 text-gray-700">
                   <Shield className="w-3 h-3 mr-1" />
                   Verified
                 </Badge>
@@ -455,7 +435,7 @@ export default function ProfilePage() {
         {isEditing ? (
           <div className="mt-6 space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Display Name</Label>
+              <Label htmlFor="name">Display name</Label>
               <Input
                 id="name"
                 placeholder="Your name"
@@ -466,7 +446,7 @@ export default function ProfilePage() {
 
             <div className="space-y-2">
               <Label htmlFor="program">
-                Program <span className="text-red-700">*</span>
+                Program <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="program"
@@ -482,7 +462,7 @@ export default function ProfilePage() {
                 ))}
               </datalist>
               <div className="flex justify-between text-xs">
-                <span className={cn(programError && program.length > 0 ? "text-red-700" : "text-gray-400")}>
+                <span className={cn(programError && program.length > 0 ? "text-destructive" : "text-gray-400")}>
                   {programError && program.length > 0 ? programError : `Min ${MIN_PROGRAM_LENGTH} characters`}
                 </span>
                 <span className="text-gray-400">{program.trim().length} chars</span>
@@ -491,7 +471,7 @@ export default function ProfilePage() {
 
             <div className="space-y-2">
               <Label htmlFor="bio">
-                Bio <span className="text-red-700">*</span>
+                Bio <span className="text-destructive">*</span>
               </Label>
               <Textarea
                 id="bio"
@@ -501,7 +481,7 @@ export default function ProfilePage() {
                 className={cn("min-h-[100px]", bioError && bio.length > 0 && "border-red-500 focus-visible:ring-red-500")}
               />
               <div className="flex justify-between text-xs">
-                <span className={cn(bioError && bio.length > 0 ? "text-red-700" : "text-gray-400")}>
+                <span className={cn(bioError && bio.length > 0 ? "text-destructive" : "text-gray-400")}>
                   {bioError && bio.length > 0 ? bioError : `Min ${MIN_BIO_LENGTH} characters`}
                 </span>
                 <span className="text-gray-400">{bio.trim().length} chars</span>
@@ -554,13 +534,13 @@ export default function ProfilePage() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-4 mb-6">
-        <div className="p-4 rounded-xl bg-white border border-gray-100 shadow-sm text-center">
-          <ShoppingBag className="w-5 h-5 mx-auto mb-2 text-coral-400" />
+        <div className="p-4 rounded-xl bg-white border border-gray-200 text-center">
+          <ShoppingBag className="w-5 h-5 mx-auto mb-2 text-primary" />
           <p className="text-2xl font-bold">{listings.length}</p>
           <p className="text-xs text-gray-400">Listings</p>
         </div>
-        <div className="p-4 rounded-xl bg-white border border-gray-100 shadow-sm text-center">
-          <Users className="w-5 h-5 mx-auto mb-2 text-green-700" />
+        <div className="p-4 rounded-xl bg-white border border-gray-200 text-center">
+          <Users className="w-5 h-5 mx-auto mb-2 text-primary" />
           <p className="text-2xl font-bold">{quests.length}</p>
           <p className="text-xs text-gray-400">Quests</p>
         </div>
@@ -583,7 +563,7 @@ export default function ProfilePage() {
           ) : (
             listings.slice(0, 5).map((listing) => (
               <Link key={listing.id} href={`/marketplace/${listing.id}`}>
-                <div className="p-3 rounded-lg bg-white border border-gray-100 shadow-sm hover:border-gray-300 transition-colors">
+                <div className="p-3 rounded-lg bg-white border border-gray-200 hover:border-gray-300 transition-colors">
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 rounded-lg bg-white flex items-center justify-center">
                       {listing.images?.[0] ? (
@@ -598,7 +578,7 @@ export default function ProfilePage() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-medium truncate">{listing.title}</p>
-                      <p className="text-sm text-coral-400">${Number(listing.price).toFixed(2)}</p>
+                      <p className="text-sm text-primary">${Number(listing.price).toFixed(2)}</p>
                     </div>
                     <Badge variant="secondary">{listing.status}</Badge>
                   </div>
@@ -614,10 +594,10 @@ export default function ProfilePage() {
           ) : (
             quests.slice(0, 5).map((quest) => (
               <Link key={quest.id} href={`/quests/${quest.id}`}>
-                <div className="p-3 rounded-lg bg-white border border-gray-100 shadow-sm hover:border-gray-300 transition-colors">
+                <div className="p-3 rounded-lg bg-white border border-gray-200 hover:border-gray-300 transition-colors">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-lg bg-green-500/20 flex items-center justify-center">
-                      <Users className="w-5 h-5 text-green-700" />
+                    <div className="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center">
+                      <Users className="w-5 h-5 text-primary" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-medium truncate">{quest.activity}</p>
@@ -628,7 +608,7 @@ export default function ProfilePage() {
                     <Badge
                       variant="secondary"
                       className={cn(
-                        quest.status === "open" && "bg-green-500/20 text-green-700"
+                        quest.status === "open" && "bg-gray-100 text-gray-700"
                       )}
                     >
                       {quest.status}

@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import { QuestLocationMapWrapper } from "@/components/QuestLocationMapWrapper";
 import { Button } from "@/components/ui/button";
+import { SignInPrompt } from "@/components/page";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -64,23 +65,23 @@ import { vibeLevelIcons } from "@/lib/questIcons";
 import type { QuestCategory, VibeLevel, ParticipantStatus, QuestMessage } from "@/types";
 
 const categoryConfig: Record<QuestCategory, { label: string; icon: typeof Dumbbell; color: string }> = {
-  gym: { label: "Gym", icon: Dumbbell, color: "bg-red-500/20 text-red-700" },
-  food: { label: "Food", icon: Utensils, color: "bg-orange-500/20 text-orange-700" },
-  study: { label: "Study", icon: BookOpen, color: "bg-blue-500/20 text-blue-700" },
-  game: { label: "Game", icon: Gamepad2, color: "bg-purple-500/20 text-purple-700" },
-  commute: { label: "Commute", icon: Car, color: "bg-green-500/20 text-green-700" },
-  custom: { label: "Custom", icon: Sparkles, color: "bg-zinc-500/20 text-gray-500" },
+  gym: { label: "Gym", icon: Dumbbell, color: "bg-gray-100 text-gray-700" },
+  food: { label: "Food", icon: Utensils, color: "bg-gray-100 text-gray-700" },
+  study: { label: "Study", icon: BookOpen, color: "bg-gray-100 text-gray-700" },
+  game: { label: "Game", icon: Gamepad2, color: "bg-gray-100 text-gray-700" },
+  commute: { label: "Commute", icon: Car, color: "bg-gray-100 text-gray-700" },
+  custom: { label: "Custom", icon: Sparkles, color: "bg-gray-100 text-gray-700" },
 };
 
 const vibeLevelLabels: Record<VibeLevel, { label: string; icon: LucideIcon }> = {
   chill: { label: "Chill", icon: vibeLevelIcons.chill },
   intermediate: { label: "Intermediate", icon: vibeLevelIcons.intermediate },
-  high_energy: { label: "High Energy", icon: vibeLevelIcons.high_energy },
+  high_energy: { label: "High energy", icon: vibeLevelIcons.high_energy },
   intense: { label: "Intense", icon: vibeLevelIcons.intense },
   custom: { label: "Custom", icon: vibeLevelIcons.custom },
 };
 
-export default function QuestDetailPage() {
+function QuestDetailContent() {
   const params = useParams();
   const router = useRouter();
   const questId = params.id as string;
@@ -93,37 +94,6 @@ export default function QuestDetailPage() {
   // Also check my-quests to reliably determine if user has joined
   const { data: myParticipantQuests } = useMyQuests("participant");
   const { data: myPendingQuests } = useMyQuests("pending");
-
-  // Auth guard
-  if (!isAuthenticated) {
-    return (
-      <div className="container mx-auto px-4 py-6 max-w-2xl">
-        <div className="flex items-center gap-3 mb-8">
-          <div className="w-10 h-10 rounded-xl bg-green-500/20 flex items-center justify-center">
-            <Users className="w-5 h-5 text-green-700" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold">Side Quests</h1>
-            <p className="text-sm text-gray-400">Find buddies for any activity</p>
-          </div>
-        </div>
-        <div className="flex flex-col items-center justify-center py-16 text-center">
-          <div className="w-20 h-20 rounded-full bg-green-500/10 flex items-center justify-center mb-6">
-            <Users className="w-10 h-10 text-green-700" />
-          </div>
-          <h2 className="text-xl font-semibold mb-2">Sign in to view this quest</h2>
-          <p className="text-gray-400 mb-6 max-w-md">
-            Find gym partners, study buddies, and more with verified York students.
-          </p>
-          <Link href="/auth/login">
-            <Button className="bg-green-600 hover:bg-green-700">
-              Sign In to Continue
-            </Button>
-          </Link>
-        </div>
-      </div>
-    );
-  }
 
   const joinMutation = useJoinQuest();
   const leaveMutation = useLeaveQuest();
@@ -330,7 +300,7 @@ export default function QuestDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto px-4 py-6 max-w-2xl">
+      <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 md:py-10">
         <Skeleton className="w-24 h-8 mb-6" />
         <Skeleton className="w-full h-48 mb-6" />
         <Skeleton className="w-full h-32" />
@@ -340,7 +310,7 @@ export default function QuestDetailPage() {
 
   if (!quest) {
     return (
-      <div className="container mx-auto px-4 py-6 max-w-2xl text-center">
+      <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 md:py-10 text-center">
         <p className="text-gray-400">Quest not found</p>
         <Button variant="link" asChild>
           <Link href="/quests">Back to Side Quests</Link>
@@ -357,7 +327,7 @@ export default function QuestDetailPage() {
   const spotsAvailable = quest.max_participants - quest.current_participants;
 
   return (
-    <div className="container mx-auto px-4 py-6 max-w-2xl">
+    <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 md:py-10">
       {/* Back Button */}
       <Button variant="ghost" size="sm" asChild className="mb-4">
         <Link href="/quests">
@@ -370,7 +340,7 @@ export default function QuestDetailPage() {
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="p-6 rounded-xl bg-white border border-gray-100 shadow-sm mb-6"
+        className="p-6 rounded-xl bg-white border border-gray-200 mb-6"
       >
         {/* Header */}
         <div className="flex items-start justify-between mb-4">
@@ -391,13 +361,7 @@ export default function QuestDetailPage() {
             </div>
             <Badge
               variant="secondary"
-              className={cn(
-                "text-xs",
-                quest.status === "open" && "bg-green-500/20 text-green-700",
-                quest.status === "in_progress" && "bg-blue-500/20 text-blue-700",
-                quest.status === "full" && "bg-yellow-500/20 text-yellow-800",
-                quest.status === "completed" && "bg-zinc-500/20 text-gray-500"
-              )}
+              className="text-xs"
             >
               {quest.status === "open"
                 ? `${spotsAvailable} spot${spotsAvailable !== 1 ? "s" : ""} left`
@@ -426,7 +390,7 @@ export default function QuestDetailPage() {
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleDelete} className="text-red-700">
+                <DropdownMenuItem onClick={handleDelete} className="text-destructive">
                   <Trash2 className="w-4 h-4 mr-2" />
                   Cancel quest
                 </DropdownMenuItem>
@@ -436,7 +400,7 @@ export default function QuestDetailPage() {
         </div>
 
         {/* Activity Title */}
-        <h1 className="text-2xl font-bold mb-4">{quest.activity}</h1>
+        <h1 className="text-3xl leading-tight font-bold mb-4">{quest.activity}</h1>
 
         {/* Description */}
         {quest.description && (
@@ -446,7 +410,7 @@ export default function QuestDetailPage() {
         {/* Location with Map */}
         <div className="mb-4">
           <div className="flex items-center gap-3 text-sm text-gray-500 mb-3">
-            <MapPin className="w-5 h-5 text-green-700" />
+            <MapPin className="w-5 h-5 text-primary" />
             <span>{quest.location}</span>
           </div>
           {quest.latitude && quest.longitude && (
@@ -462,23 +426,23 @@ export default function QuestDetailPage() {
         {/* Meta */}
         <div className="space-y-3 text-sm text-gray-500">
           <div className="flex items-center gap-3">
-            <Calendar className="w-5 h-5 text-green-700" />
+            <Calendar className="w-5 h-5 text-primary" />
             <span>{formatTime(quest.start_time)}</span>
           </div>
           {quest.end_time && (
             <div className="flex items-center gap-3">
-              <Clock className="w-5 h-5 text-green-700" />
+              <Clock className="w-5 h-5 text-primary" />
               <span>Until {formatTime(quest.end_time)}</span>
             </div>
           )}
           <div className="flex items-center gap-3">
-            <vibeInfo.icon className="w-5 h-5 text-green-700" />
+            <vibeInfo.icon className="w-5 h-5 text-primary" />
             <span>{quest.vibe_level === "custom" && quest.custom_vibe_level
               ? quest.custom_vibe_level
               : vibeInfo.label} vibe</span>
           </div>
           <div className="flex items-center gap-3">
-            <Users className="w-5 h-5 text-green-700" />
+            <Users className="w-5 h-5 text-primary" />
             <span>
               {quest.current_participants}/{quest.max_participants} participants
             </span>
@@ -504,12 +468,12 @@ export default function QuestDetailPage() {
                 ) : (
                   <UserMinus className="w-4 h-4 mr-2" />
                 )}
-                {isPending ? "Cancel Request" : "Leave Quest"}
+                {isPending ? "Cancel request" : "Leave quest"}
               </Button>
             ) : quest.status === "open" ? (
               <Button
                 onClick={handleJoin}
-                className="w-full bg-green-600 hover:bg-green-700"
+                className="w-full bg-primary hover:bg-york-red-dark text-white"
                 disabled={joinMutation.isPending}
               >
                 {joinMutation.isPending ? (
@@ -517,7 +481,7 @@ export default function QuestDetailPage() {
                 ) : (
                   <UserPlus className="w-4 h-4 mr-2" />
                 )}
-                {quest.requires_approval ? "Request to Join" : "Join Quest"}
+                {quest.requires_approval ? "Ask to join" : "Join quest"}
               </Button>
             ) : null}
           </div>
@@ -525,13 +489,13 @@ export default function QuestDetailPage() {
       </motion.div>
 
       {/* Host Card */}
-      <div className="p-4 rounded-xl bg-white border border-gray-100 shadow-sm mb-6">
+      <div className="p-4 rounded-xl bg-white border border-gray-200 mb-6">
         <p className="text-xs text-gray-400 mb-3">Host</p>
         <div className="flex items-center gap-3">
           <Link href={`/profile/${quest.host.id}`} className="flex items-center gap-3 flex-1 hover:opacity-80 transition-opacity">
             <Avatar className="w-12 h-12">
               <AvatarImage src={quest.host.avatar_url || undefined} />
-              <AvatarFallback className="bg-green-500/20 text-green-700">
+              <AvatarFallback className="bg-gray-100 text-gray-700">
                 {quest.host.name
                   .split(" ")
                   .map((n) => n[0])
@@ -541,7 +505,7 @@ export default function QuestDetailPage() {
               </AvatarFallback>
             </Avatar>
             <div className="flex-1">
-              <p className="font-medium hover:text-purple-700 transition-colors">{quest.host.name}</p>
+              <p className="font-medium hover:text-primary transition-colors">{quest.host.name}</p>
             </div>
           </Link>
           {isAuthenticated && !isHost && (
@@ -567,21 +531,21 @@ export default function QuestDetailPage() {
       {/* Participants */}
       <div className="space-y-4">
         <h2 className="font-semibold flex items-center gap-2">
-          <Users className="w-5 h-5 text-green-700" />
+          <Users className="w-5 h-5 text-primary" />
           Participants ({acceptedParticipants.length + 1})
         </h2>
 
         {/* Host as first participant */}
         <Link href={`/profile/${quest.host.id}`} className="block">
-          <div className="p-3 rounded-lg bg-white border border-gray-100 shadow-sm flex items-center gap-3 hover:border-gray-300 transition-colors">
+          <div className="p-3 rounded-lg bg-white border border-gray-200 flex items-center gap-3 hover:border-gray-300 transition-colors">
             <Avatar className="w-8 h-8">
               <AvatarImage src={quest.host.avatar_url || undefined} />
-              <AvatarFallback className="text-xs bg-green-500/20 text-green-700">
+              <AvatarFallback className="text-xs bg-gray-100 text-gray-700">
                 {quest.host.name.charAt(0)}
               </AvatarFallback>
             </Avatar>
-            <span className="flex-1 text-sm hover:text-purple-700 transition-colors">{quest.host.name}</span>
-            <Badge variant="secondary" className="bg-green-500/20 text-green-700 text-xs">
+            <span className="flex-1 text-sm hover:text-primary transition-colors">{quest.host.name}</span>
+            <Badge variant="secondary" className="bg-gray-100 text-gray-700 text-xs">
               Host
             </Badge>
           </div>
@@ -594,7 +558,7 @@ export default function QuestDetailPage() {
             {acceptedParticipants.map((p) => (
               <div
                 key={p.id}
-                className="flex items-center gap-3 p-3 rounded-lg bg-white border border-gray-100 shadow-sm"
+                className="flex items-center gap-3 p-3 rounded-lg bg-white border border-gray-200"
               >
                 <Link href={`/profile/${p.user.id}`} className="flex items-center gap-3 flex-1 hover:opacity-80 transition-opacity">
                   <Avatar className="w-8 h-8">
@@ -603,7 +567,7 @@ export default function QuestDetailPage() {
                       {p.user.name.charAt(0)}
                     </AvatarFallback>
                   </Avatar>
-                  <span className="flex-1 text-sm hover:text-purple-700 transition-colors">{p.user.name}</span>
+                  <span className="flex-1 text-sm hover:text-primary transition-colors">{p.user.name}</span>
                 </Link>
                 <span className="text-xs text-gray-400">
                   Joined {timeAgo(p.created_at)}
@@ -612,7 +576,7 @@ export default function QuestDetailPage() {
                   <Button
                     size="icon"
                     variant="ghost"
-                    className="h-8 w-8 text-red-700 hover:text-red-800 hover:bg-red-500/20"
+                    className="h-8 w-8 text-destructive hover:text-destructive hover:bg-gray-100"
                     onClick={() => handleRemoveParticipant(p.user.id)}
                     disabled={removeMutation.isPending}
                   >
@@ -627,7 +591,7 @@ export default function QuestDetailPage() {
         {/* Pending Requests (Host only) */}
         {isHost && pendingParticipants.length > 0 && (
           <>
-            <h3 className="font-semibold text-yellow-800 mt-6 flex items-center gap-2">
+            <h3 className="font-semibold text-primary mt-6 flex items-center gap-2">
               <Clock className="w-5 h-5" />
               Pending Requests ({pendingParticipants.length})
             </h3>
@@ -635,11 +599,11 @@ export default function QuestDetailPage() {
               {pendingParticipants.map((p) => (
                 <div
                   key={p.id}
-                  className="flex items-center gap-3 p-3 rounded-lg bg-yellow-500/10 border border-yellow-500/20"
+                  className="flex items-center gap-3 p-3 rounded-lg bg-gray-100 border border-gray-200"
                 >
                   <Avatar className="w-8 h-8">
                     <AvatarImage src={p.user.avatar_url || undefined} />
-                    <AvatarFallback className="text-xs bg-yellow-500/20 text-yellow-800">
+                    <AvatarFallback className="text-xs bg-gray-100 text-gray-700">
                       {p.user.name.charAt(0)}
                     </AvatarFallback>
                   </Avatar>
@@ -653,7 +617,7 @@ export default function QuestDetailPage() {
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-8 w-8 text-green-700 hover:text-green-800 hover:bg-green-500/20"
+                      className="h-8 w-8 text-primary hover:text-primary hover:bg-gray-100"
                       onClick={() => handleParticipantAction(p.id, "accept")}
                       disabled={approveMutation.isPending}
                     >
@@ -662,7 +626,7 @@ export default function QuestDetailPage() {
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-8 w-8 text-red-700 hover:text-red-800 hover:bg-red-500/20"
+                      className="h-8 w-8 text-destructive hover:text-destructive hover:bg-gray-100"
                       onClick={() => handleParticipantAction(p.id, "reject")}
                       disabled={approveMutation.isPending}
                     >
@@ -676,12 +640,12 @@ export default function QuestDetailPage() {
         )}
       </div>
 
-      {/* Group Chat - Only visible to quest members */}
+      {/* Group chat - Only visible to quest members */}
       {isQuestMember && (
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mt-6 rounded-xl bg-white border border-gray-100 shadow-sm overflow-hidden"
+          className="mt-6 rounded-xl bg-white border border-gray-200 overflow-hidden"
         >
           {/* Chat Header */}
           <button
@@ -689,10 +653,10 @@ export default function QuestDetailPage() {
             className="w-full p-4 flex items-center justify-between hover:bg-gray-50 transition-colors"
           >
             <div className="flex items-center gap-2">
-              <MessageCircle className="w-5 h-5 text-green-700" />
-              <span className="font-semibold">Group Chat</span>
+              <MessageCircle className="w-5 h-5 text-primary" />
+              <span className="font-semibold">Group chat</span>
               {allMessages.length > 0 && (
-                <Badge variant="secondary" className="bg-green-500/20 text-green-700 text-xs">
+                <Badge variant="secondary" className="bg-gray-100 text-gray-700 text-xs">
                   {allMessages.length}
                 </Badge>
               )}
@@ -759,7 +723,7 @@ export default function QuestDetailPage() {
                           className={cn(
                             "max-w-[70%] rounded-lg px-3 py-2 relative",
                             isOwnMessage
-                              ? "bg-green-600 text-white"
+                              ? "bg-primary text-white"
                               : "bg-gray-100"
                           )}
                         >
@@ -767,14 +731,14 @@ export default function QuestDetailPage() {
                             <p className="text-xs text-gray-500 mb-0.5">
                               {message.sender.name}
                               {message.sender.id === quest?.host.id && (
-                                <span className="ml-1 text-green-700">(Host)</span>
+                                <span className="ml-1 text-primary">(Host)</span>
                               )}
                             </p>
                           )}
                           {/* Reply Preview */}
                           {message.reply_to && !message.is_deleted && (
-                            <div className="mb-1.5 px-2 py-1 rounded border-l-2 border-green-400/50 bg-black/20 text-xs">
-                              <p className="text-green-300 font-medium">{message.reply_to.sender.name}</p>
+                            <div className="mb-1.5 px-2 py-1 rounded border-l-2 border-current/40 bg-black/5 text-xs">
+                              <p className="text-primary font-medium">{message.reply_to.sender.name}</p>
                               <p className="text-gray-500 line-clamp-1">{message.reply_to.content}</p>
                             </div>
                           )}
@@ -788,7 +752,7 @@ export default function QuestDetailPage() {
                           <p
                             className={cn(
                               "text-xs mt-1",
-                              isOwnMessage ? "text-green-200" : "text-gray-400"
+                              isOwnMessage ? "text-white/80" : "text-gray-400"
                             )}
                           >
                             {timeAgo(message.created_at)}
@@ -797,7 +761,7 @@ export default function QuestDetailPage() {
                           {!message.is_deleted && (
                             <button
                               onClick={() => handleReplyToMessage(message.id, message.sender.name, message.content)}
-                              className="absolute -top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded-full bg-white/90 hover:bg-white shadow-sm border border-gray-100"
+                              className="absolute -top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded-full bg-white/90 hover:bg-white shadow-sm border border-gray-200"
                               title="Reply"
                             >
                               <Reply className="w-3 h-3 text-gray-700" />
@@ -817,10 +781,10 @@ export default function QuestDetailPage() {
               >
                 {/* Reply Preview */}
                 {replyTo && (
-                  <div className="mb-2 flex items-center gap-2 px-3 py-2 bg-green-500/10 border border-green-500/20 rounded-lg">
-                    <Reply className="w-4 h-4 text-green-700 shrink-0" />
+                  <div className="mb-2 flex items-center gap-2 px-3 py-2 bg-gray-100 border border-gray-200 rounded-lg">
+                    <Reply className="w-4 h-4 text-primary shrink-0" />
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs text-green-700">Replying to {replyTo.senderName}</p>
+                      <p className="text-xs text-primary">Replying to {replyTo.senderName}</p>
                       <p className="text-xs text-gray-500 truncate">{replyTo.content}</p>
                     </div>
                     <button
@@ -837,13 +801,13 @@ export default function QuestDetailPage() {
                   value={messageInput}
                   onChange={(e) => setMessageInput(e.target.value)}
                   placeholder="Type a message..."
-                  className="flex-1 bg-white border-gray-100"
+                  className="flex-1 bg-white border-gray-200"
                   disabled={sendMessageMutation.isPending}
                 />
                 <Button
                   type="submit"
                   size="icon"
-                  className="bg-green-600 hover:bg-green-700"
+                  className="bg-primary hover:bg-york-red-dark text-white"
                   disabled={!messageInput.trim() || sendMessageMutation.isPending}
                 >
                   {sendMessageMutation.isPending ? (
@@ -860,4 +824,20 @@ export default function QuestDetailPage() {
       )}
     </div>
   );
+}
+
+// The sign-in check lives in its own component so the page's hooks always run in the same order.
+export default function QuestDetailPage() {
+  const { isAuthenticated } = useAuthStore();
+
+  if (!isAuthenticated) {
+    return (
+      <SignInPrompt
+        title="Side Quests"
+        description="Sign in to see this quest and join in."
+      />
+    );
+  }
+
+  return <QuestDetailContent />;
 }

@@ -76,27 +76,26 @@ export function QuestLocationMap({
 
   if (!mounted) {
     return (
-      <div className="h-44 bg-gray-50 rounded-2xl flex items-center justify-center border border-gray-100">
+      <div className="h-44 bg-gray-50 rounded-xl flex items-center justify-center border border-gray-200">
         <div className="text-gray-400 text-sm">Loading map...</div>
       </div>
     );
   }
 
   const position: [number, number] = [latitude, longitude];
-  const config = categoryConfig[category];
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="relative rounded-2xl overflow-hidden border border-gray-100 shadow-[0_0_40px_-15px_rgba(168,85,247,0.3)]"
+      className="relative isolate rounded-xl overflow-hidden border border-gray-200"
     >
       <div className="h-44">
         <MapContainer
           center={position}
           zoom={17}
           className="w-full h-full"
-          style={{ background: "#0A0A0A" }}
+          style={{ background: "#ffffff" }}
           zoomControl={false}
           scrollWheelZoom={false}
           dragging={false}
@@ -105,37 +104,29 @@ export function QuestLocationMap({
         >
           <TileLayer
             attribution='&copy; <a href="https://www.esri.com/">Esri</a>'
-            url={grayCanvasBaseUrl("dark")}
+            url={grayCanvasBaseUrl("light")}
             maxZoom={GRAY_CANVAS_MAX_ZOOM}
           />
-          <TileLayer url={grayCanvasReferenceUrl("dark")} maxZoom={GRAY_CANVAS_MAX_ZOOM} />
+          <TileLayer url={grayCanvasReferenceUrl("light")} maxZoom={GRAY_CANVAS_MAX_ZOOM} />
           <SetViewOnMount center={position} />
           <Marker position={position} icon={createMarkerIcon(category)} />
         </MapContainer>
       </div>
 
-      {/* Gradient overlay at bottom */}
-      <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-black/80 to-transparent pointer-events-none" />
-
       {/* Location badge */}
-      <div className="absolute top-3 left-3 backdrop-blur-xl bg-black/50 border border-gray-100 rounded-lg px-3 py-1.5 flex items-center gap-2">
-        <div
-          className="w-2 h-2 rounded-full"
-          style={{ background: config.gradient }}
-        />
+      <div className="absolute top-3 left-3 z-[500] bg-white border border-gray-200 rounded-lg px-3 py-1.5 flex items-center gap-2">
         <span className="text-xs text-gray-700 font-medium">{locationName}</span>
       </div>
 
       {/* Directions button */}
       <motion.div
-        whileHover={{ scale: 1.02 }}
         whileTap={{ scale: 0.98 }}
-        className="absolute bottom-3 right-3"
+        className="absolute bottom-6 right-3 z-[500]"
       >
         <Button
           size="sm"
           onClick={handleOpenDirections}
-          className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white shadow-lg shadow-purple-500/30 border border-white/20"
+          className="bg-primary hover:bg-york-red-dark text-white shadow-md"
         >
           <Navigation className="w-4 h-4 mr-1.5" />
           Directions

@@ -193,7 +193,7 @@ export default function LoginPage() {
           className="space-y-6"
         >
           <div className="text-center space-y-2">
-            <h1 className="text-2xl font-bold text-gray-900">Welcome back</h1>
+            <h1 className="text-3xl leading-tight font-bold text-gray-900">Welcome back</h1>
             <p className="text-gray-500">
               Sign in to your YorkPulse account
             </p>
@@ -202,7 +202,7 @@ export default function LoginPage() {
           <form onSubmit={handleEmailSubmit} className="space-y-4">
             <HoneypotField value={hp} onChange={setHp} />
             <div className="space-y-2">
-              <Label htmlFor="email">York Email</Label>
+              <Label htmlFor="email">York email</Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <Input
@@ -220,7 +220,7 @@ export default function LoginPage() {
                 />
               </div>
               {emailError ? (
-                <p className="text-xs text-red-600">{emailError}</p>
+                <p className="text-xs text-destructive">{emailError}</p>
               ) : (
                 <p className="text-xs text-gray-400">
                   We&apos;ll send you a 6-digit verification code
@@ -267,7 +267,7 @@ export default function LoginPage() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.8, duration: 0.5, ease: "easeOut" }}
-            className="flex items-start gap-2.5 rounded-lg border border-gray-100 bg-gray-50 px-3 py-2.5"
+            className="flex items-start gap-2.5 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5"
           >
             <AlertCircle className="w-3.5 h-3.5 text-gray-400 mt-0.5 flex-shrink-0" />
             <p className="text-xs text-gray-400 leading-relaxed">
@@ -304,7 +304,7 @@ export default function LoginPage() {
             <div className="w-16 h-16 mx-auto rounded-full bg-primary/10 flex items-center justify-center mb-4">
               <Mail className="w-8 h-8 text-primary" />
             </div>
-            <h1 className="text-2xl font-bold text-gray-900">Check your email</h1>
+            <h1 className="text-3xl leading-tight font-bold text-gray-900">Check your email</h1>
             <p className="text-gray-500">
               We sent a verification code to
             </p>
@@ -383,7 +383,7 @@ export default function LoginPage() {
             <div className="w-16 h-16 mx-auto rounded-full bg-primary/10 flex items-center justify-center mb-4">
               <Lock className="w-8 h-8 text-primary" />
             </div>
-            <h1 className="text-2xl font-bold text-gray-900">{isSandboxEmail(email) ? "Sign in" : "Admin login"}</h1>
+            <h1 className="text-3xl leading-tight font-bold text-gray-900">{isSandboxEmail(email) ? "Sign in" : "Admin login"}</h1>
             <p className="text-primary font-medium">{email}</p>
           </div>
 

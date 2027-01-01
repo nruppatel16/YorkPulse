@@ -99,7 +99,7 @@ function RecenterControl() {
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           onClick={handleRecenter}
-          className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shadow-md shadow-red-200 border border-white/30"
+          className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shadow-md"
           title="Recenter to York Campus"
         >
           <Navigation className="w-5 h-5 text-white" />
@@ -347,29 +347,20 @@ function StatsOverlay({
       animate={{ opacity: 1, x: 0 }}
       className="absolute top-3 left-3 z-[1000] pointer-events-auto"
     >
-      <div className="backdrop-blur-md bg-white/70 border border-white/60 rounded-2xl p-4 shadow-lg shadow-gray-200/40">
-        {/* Live indicator */}
-        <div className="flex items-center gap-2 mb-3">
-          <div className="relative">
-            <div className="w-2 h-2 rounded-full bg-primary" />
-            <div className="absolute inset-0 w-2 h-2 rounded-full bg-primary animate-ping" />
-          </div>
-          <span className="text-xs text-primary font-medium">LIVE</span>
-        </div>
-
+      <div className="bg-white border border-gray-200 rounded-xl p-3 shadow-sm md:p-4">
         {/* Quest count */}
-        <div className="mb-4">
+        <div className="mb-2 md:mb-4">
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-bold text-primary">
+            <span className="text-lg font-bold md:text-2xl">
               {quests.length}
             </span>
             <span className="text-sm text-gray-500">active quests</span>
           </div>
         </div>
 
-        {/* Category legend */}
-        <div className="space-y-2">
-          <p className="text-xs text-gray-400 uppercase tracking-wider mb-2">Quest Categories</p>
+        {/* Category legend (hidden on phones, where it would cover the map) */}
+        <div className="hidden space-y-2 md:block">
+          <p className="text-xs text-gray-600 mb-2">Categories</p>
           {Object.entries(categoryConfig).map(([key, config]) => {
             const count = categoryCounts[key] || 0;
             if (count === 0) return null;
@@ -389,13 +380,13 @@ function StatsOverlay({
         </div>
 
         {/* Divider */}
-        <div className="h-px bg-gray-200 my-3" />
+        <div className="my-3 hidden h-px bg-gray-200 md:block" />
 
         {/* Buildings toggle */}
         <button
           onClick={onToggleBuildings}
           className={cn(
-            "w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg transition-all text-sm",
+            "w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg transition-colors text-sm",
             showBuildings
               ? "bg-red-50 border border-red-200"
               : "bg-gray-50 border border-gray-200 hover:bg-gray-100"
@@ -425,9 +416,9 @@ function StatsOverlay({
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="mt-3 space-y-1.5"
+            className="mt-3 hidden space-y-1.5 md:block"
           >
-            <p className="text-xs text-gray-400 uppercase tracking-wider mb-2">Building Types</p>
+            <p className="text-xs text-gray-600 mb-2">Building types</p>
             {Object.entries(buildingCategoryConfig).map(([key, config]) => (
               <div key={key} className="flex items-center gap-2">
                 <div
@@ -468,14 +459,14 @@ function MobileQuestSheet({
         className="fixed inset-0 z-[2000] md:hidden"
         onClick={onClose}
       >
-        <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+        <div className="absolute inset-0 bg-black/60" />
         <motion.div
           initial={{ y: "100%" }}
           animate={{ y: 0 }}
           exit={{ y: "100%" }}
           transition={{ type: "spring", damping: 25, stiffness: 300 }}
           onClick={(e) => e.stopPropagation()}
-          className="absolute bottom-0 left-0 right-0 backdrop-blur-xl bg-white border-t border-gray-200 rounded-t-3xl p-6"
+          className="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200 rounded-t-3xl p-6"
         >
           {/* Handle bar */}
           <div className="w-12 h-1 bg-gray-200 rounded-full mx-auto mb-4" />
@@ -692,8 +683,8 @@ export default function QuestMapClient({ quests, className }: QuestMapClientProp
 
   return (
     <div className={cn("relative w-full h-full", className)}>
-      {/* Map container with glow effect */}
-      <div className="relative w-full h-full rounded-2xl overflow-hidden shadow-[0_0_40px_-15px_rgba(227,24,55,0.15)] border border-gray-100">
+      {/* isolate keeps Leaflet's high z-indexes below the header and bottom navigation */}
+      <div className="relative isolate w-full h-full overflow-hidden rounded-xl">
         <MapContainer
           center={YORK_CENTER}
           zoom={DEFAULT_ZOOM}

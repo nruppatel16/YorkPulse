@@ -100,7 +100,7 @@ function PixelCatSVG() {
   );
 }
 
-// Join YorkPulse card — cat peeks from top-right, plays 2.6s, bubble appears after
+// Join YorkPulse heading — cat peeks from top-right, plays 2.6s, bubble appears after
 function JoinYorkPulseCard() {
   const [phase, setPhase] = useState<"entering" | "playing" | "done">("entering");
 
@@ -121,8 +121,8 @@ function JoinYorkPulseCard() {
                            { type: "spring" as const, stiffness: 180, damping: 18 };
 
   return (
-    <div className="relative mt-[120px] rounded-lg bg-white border border-gray-100 shadow-sm">
-      {/* Cat + bubble container — anchored to top-right of card */}
+    <div className="relative mt-[110px] border-t border-gray-300 pt-6">
+      {/* Cat + bubble container — sits on the line above the heading */}
       <div
         className="absolute pointer-events-none select-none"
         style={{
@@ -162,16 +162,8 @@ function JoinYorkPulseCard() {
         </motion.div>
       </div>
 
-      {/* Card text — right padding keeps text clear of cat */}
-      <div className="flex items-center gap-3 p-3 pr-[112px]">
-        <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center flex-shrink-0">
-          <span className="text-white font-bold text-sm">YP</span>
-        </div>
-        <div>
-          <p className="font-semibold text-sm">Join YorkPulse</p>
-          <p className="text-xs text-gray-400">The community platform for York University students</p>
-        </div>
-      </div>
+      <h1 className="text-3xl leading-tight font-bold">Join YorkPulse</h1>
+      <p className="mt-2 text-gray-600">Buy, sell, meet up and talk with verified York students.</p>
     </div>
   );
 }
@@ -181,22 +173,22 @@ const features = [
   {
     icon: Shield,
     title: "The Vault",
-    description: "Anonymous forum for real talk",
+    description: "anonymous posts, real answers",
   },
   {
     icon: ShoppingBag,
     title: "Marketplace",
-    description: "Buy & sell with verified students",
+    description: "textbooks, furniture and more",
   },
   {
     icon: Users,
     title: "Side Quests",
-    description: "Find buddies for any activity",
+    description: "find people to do things with",
   },
   {
     icon: GraduationCap,
     title: "Link Up",
-    description: "7706 courses & residence chats",
+    description: "chat rooms for courses and residences",
   },
 ];
 
@@ -346,31 +338,13 @@ function SignupPageInner() {
           exit={{ opacity: 0, x: -20 }}
           className="space-y-6"
         >
-          {/* Join YorkPulse card with animated pixel cat */}
+          {/* Heading with animated pixel cat */}
           <JoinYorkPulseCard />
-
-          {/* Features */}
-          <div className="grid gap-3">
-            {features.map((feature) => (
-              <div
-                key={feature.title}
-                className="flex items-center gap-3 p-3 rounded-lg bg-white border border-gray-100 shadow-sm"
-              >
-                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <feature.icon className="w-5 h-5 text-primary" />
-                </div>
-                <div>
-                  <p className="font-medium text-sm">{feature.title}</p>
-                  <p className="text-xs text-gray-400">{feature.description}</p>
-                </div>
-              </div>
-            ))}
-          </div>
 
           <form onSubmit={handleEmailSubmit} className="space-y-4">
             <HoneypotField value={hp} onChange={setHp} />
             <div className="space-y-2">
-              <Label htmlFor="email">York Email</Label>
+              <Label htmlFor="email">York email</Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <Input
@@ -388,7 +362,7 @@ function SignupPageInner() {
                 />
               </div>
               {emailError ? (
-                <p className="text-xs text-red-700">{emailError}</p>
+                <p className="text-xs text-destructive">{emailError}</p>
               ) : (
                 <p className="text-xs text-gray-400">
                   We&apos;ll send you a 6-digit verification code
@@ -408,7 +382,7 @@ function SignupPageInner() {
                 </>
               ) : (
                 <>
-                  Get Started
+                  Get started
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </>
               )}
@@ -437,7 +411,7 @@ function SignupPageInner() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.8, duration: 0.5, ease: "easeOut" }}
-            className="flex items-start gap-2.5 rounded-lg border border-gray-100 bg-gray-50 px-3 py-2.5"
+            className="flex items-start gap-2.5 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5"
           >
             <AlertCircle className="w-3.5 h-3.5 text-gray-400 mt-0.5 flex-shrink-0" />
             <p className="text-xs text-gray-400 leading-relaxed">
@@ -450,6 +424,17 @@ function SignupPageInner() {
               </a>
             </p>
           </motion.div>
+
+          <ul className="space-y-2.5 border-t border-gray-200 pt-6 text-sm text-gray-600">
+            {features.map((feature) => (
+              <li key={feature.title} className="flex items-center gap-2.5">
+                <feature.icon className="size-4 shrink-0 text-primary" aria-hidden />
+                <span>
+                  <span className="font-medium text-foreground">{feature.title}:</span> {feature.description}
+                </span>
+              </li>
+            ))}
+          </ul>
         </motion.div>
       ) : (
         <motion.div
@@ -474,7 +459,7 @@ function SignupPageInner() {
             <div className="w-16 h-16 mx-auto rounded-full bg-primary/10 flex items-center justify-center mb-4">
               <Mail className="w-8 h-8 text-primary" />
             </div>
-            <h1 className="text-2xl font-bold">Verify your email</h1>
+            <h1 className="text-3xl leading-tight font-bold">Verify your email</h1>
             <p className="text-gray-500">
               We sent a verification code to
             </p>
@@ -505,7 +490,7 @@ function SignupPageInner() {
               ) : (
                 <>
                   <CheckCircle className="w-4 h-4 mr-2" />
-                  Create Account
+                  Create account
                 </>
               )}
             </Button>

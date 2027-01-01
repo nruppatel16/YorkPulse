@@ -194,7 +194,7 @@ export function ChatInput({
             </div>
             <button
               onClick={onCancelReply}
-              className="p-1 hover:bg-white/10 rounded transition-colors"
+              className="p-1 hover:bg-gray-100 rounded transition-colors"
             >
               <X className="w-4 h-4 text-gray-500" />
             </button>
@@ -211,7 +211,7 @@ export function ChatInput({
             exit={{ opacity: 0, height: 0 }}
             className="relative inline-block"
           >
-            <div className="relative rounded-lg overflow-hidden border border-gray-100 bg-gray-50">
+            <div className="relative rounded-lg overflow-hidden border border-gray-200 bg-gray-50">
               <img
                 src={imagePreview}
                 alt="Preview"
@@ -266,7 +266,7 @@ export function ChatInput({
           onKeyDown={handleKeyDown}
           onPaste={handlePaste}
           disabled={isDisabled}
-          className="flex-1 bg-white border-gray-100"
+          className="flex-1 bg-white border-gray-200"
         />
 
         {/* Send button */}

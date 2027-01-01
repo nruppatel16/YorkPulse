@@ -84,7 +84,7 @@ function VerifyContent() {
             <Loader2 className="w-8 h-8 text-primary animate-spin" />
           </div>
           <div className="space-y-2">
-            <h1 className="text-2xl font-bold">Verifying your email...</h1>
+            <h1 className="text-3xl leading-tight font-bold">Verifying your email...</h1>
             <p className="text-gray-500">Please wait while we verify your account.</p>
           </div>
         </>
@@ -92,11 +92,11 @@ function VerifyContent() {
 
       {status === "success" && (
         <>
-          <div className="w-16 h-16 mx-auto rounded-full bg-green-500/20 flex items-center justify-center">
-            <CheckCircle className="w-8 h-8 text-green-700" />
+          <div className="w-16 h-16 mx-auto rounded-full bg-gray-100 flex items-center justify-center">
+            <CheckCircle className="w-8 h-8 text-primary" />
           </div>
           <div className="space-y-2">
-            <h1 className="text-2xl font-bold">Email verified!</h1>
+            <h1 className="text-3xl leading-tight font-bold">Email verified!</h1>
             <p className="text-gray-500">
               Redirecting you to YorkPulse...
             </p>
@@ -106,11 +106,11 @@ function VerifyContent() {
 
       {status === "notify" && (
         <>
-          <div className="w-16 h-16 mx-auto rounded-full bg-blue-500/20 flex items-center justify-center">
-            <Bell className="w-8 h-8 text-blue-700" />
+          <div className="w-16 h-16 mx-auto rounded-full bg-gray-100 flex items-center justify-center">
+            <Bell className="w-8 h-8 text-primary" />
           </div>
           <div className="space-y-2">
-            <h1 className="text-2xl font-bold">Stay in the loop</h1>
+            <h1 className="text-3xl leading-tight font-bold">Stay in the loop</h1>
             <p className="text-gray-500">
               Get notified when someone messages you, even when the app is closed.
             </p>
@@ -125,7 +125,7 @@ function VerifyContent() {
               className="bg-primary hover:bg-york-red-dark"
             >
               <Bell className="w-4 h-4 mr-2" />
-              Enable Notifications
+              Turn on notifications
             </Button>
             <Button
               variant="outline"
@@ -142,11 +142,11 @@ function VerifyContent() {
 
       {status === "timeout" && (
         <>
-          <div className="w-16 h-16 mx-auto rounded-full bg-amber-500/20 flex items-center justify-center">
-            <RefreshCw className="w-8 h-8 text-amber-400" />
+          <div className="w-16 h-16 mx-auto rounded-full bg-gray-100 flex items-center justify-center">
+            <RefreshCw className="w-8 h-8 text-primary" />
           </div>
           <div className="space-y-2">
-            <h1 className="text-2xl font-bold">Taking longer than expected</h1>
+            <h1 className="text-3xl leading-tight font-bold">Taking longer than expected</h1>
             <p className="text-gray-500">
               The verification is taking too long. Please try again.
             </p>
@@ -171,11 +171,11 @@ function VerifyContent() {
 
       {status === "error" && (
         <>
-          <div className="w-16 h-16 mx-auto rounded-full bg-red-500/20 flex items-center justify-center">
-            <XCircle className="w-8 h-8 text-red-700" />
+          <div className="w-16 h-16 mx-auto rounded-full bg-gray-100 flex items-center justify-center">
+            <XCircle className="w-8 h-8 text-destructive" />
           </div>
           <div className="space-y-2">
-            <h1 className="text-2xl font-bold">Verification failed</h1>
+            <h1 className="text-3xl leading-tight font-bold">Verification failed</h1>
             <p className="text-gray-500">
               The link may have expired or is invalid. Please try signing in again.
             </p>

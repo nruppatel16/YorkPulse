@@ -2,14 +2,12 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import {
   MessageCircle,
   Check,
   CheckCheck,
   Loader2,
   Inbox,
-  Clock,
   Sparkles,
   Users,
   Dumbbell,
@@ -31,6 +29,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
+import { cardClass, EmptyState, Page, PageHeader, SignInPrompt } from "@/components/page";
 import { Input } from "@/components/ui/input";
 import {
   Dialog,
@@ -45,135 +44,77 @@ import { useMyQuests, useQuest, useQuestMessages, useSendQuestMessage, useQuestP
 import { useUser } from "@/hooks/useAuth";
 import { useAuthStore } from "@/stores/auth";
 import { useToast } from "@/hooks/use-toast";
+import { initials } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import type { Conversation, SideQuest, QuestCategory } from "@/types";
 
 // Category config for quest icons
 const categoryConfig: Record<QuestCategory, { label: string; icon: typeof Dumbbell; color: string }> = {
-  gym: { label: "Gym", icon: Dumbbell, color: "bg-red-500/20 text-red-700" },
-  food: { label: "Food", icon: Utensils, color: "bg-orange-500/20 text-orange-700" },
-  study: { label: "Study", icon: BookOpen, color: "bg-blue-500/20 text-blue-700" },
-  game: { label: "Game", icon: Gamepad2, color: "bg-violet-100 text-violet-600" },
-  commute: { label: "Commute", icon: Car, color: "bg-green-500/20 text-green-700" },
+  gym: { label: "Gym", icon: Dumbbell, color: "bg-gray-100 text-gray-700" },
+  food: { label: "Food", icon: Utensils, color: "bg-gray-100 text-gray-700" },
+  study: { label: "Study", icon: BookOpen, color: "bg-gray-100 text-gray-700" },
+  game: { label: "Game", icon: Gamepad2, color: "bg-gray-100 text-gray-700" },
+  commute: { label: "Commute", icon: Car, color: "bg-gray-100 text-gray-700" },
   custom: { label: "Custom", icon: Sparkles, color: "bg-gray-100 text-gray-500" },
 };
 
+function shortTimeAgo(date: string) {
+  const seconds = Math.floor((Date.now() - new Date(date).getTime()) / 1000);
+  if (seconds < 60) return "now";
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}m`;
+  if (seconds < 86400) return `${Math.floor(seconds / 3600)}h`;
+  return `${Math.floor(seconds / 86400)}d`;
+}
+
+const rowClass = cn(cardClass, "flex w-full items-center gap-3.5 p-4 text-left");
+
+function CountBadge({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold tabular-nums text-white">
+      {count > 99 ? "99+" : count}
+    </span>
+  );
+}
+
 function ConversationCard({ conversation, userId }: { conversation: Conversation; userId?: string }) {
   const otherUser = conversation.participants.find((p) => p.id !== userId);
-
-  const timeAgo = (date: string) => {
-    const seconds = Math.floor((Date.now() - new Date(date).getTime()) / 1000);
-    if (seconds < 60) return "now";
-    if (seconds < 3600) return `${Math.floor(seconds / 60)}m`;
-    if (seconds < 86400) return `${Math.floor(seconds / 3600)}h`;
-    return `${Math.floor(seconds / 86400)}d`;
-  };
-
   const isUnread = conversation.unread_count > 0;
-  const isPending = conversation.status === "pending";
-  const isInitiator = conversation.initiator_id === userId;
+  const isWaiting = conversation.status === "pending" && conversation.initiator_id === userId;
+  const last = conversation.last_message;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 5 }}
-      animate={{ opacity: 1, y: 0 }}
-      whileHover={{ scale: 1.01 }}
-      whileTap={{ scale: 0.99 }}
-    >
-      <Link href={`/messages/${conversation.id}`}>
-        <div
-          className={cn(
-            "p-4 rounded-2xl border transition-all duration-200 group",
-            isUnread
-              ? "bg-gradient-to-r from-red-500/10 to-orange-500/10 border-red-500/30 shadow-lg shadow-red-500/5"
-              : "bg-gradient-to-r from-green-500/10 to-emerald-500/10 border-green-500/30 hover:border-green-500/50"
-          )}
-        >
-          <div className="flex items-center gap-3">
-            <div className="relative">
-              <Avatar className={cn(
-                "w-12 h-12 ring-2 transition-all",
-                isUnread ? "ring-red-500/50" : "ring-green-500/30 group-hover:ring-green-500/50"
-              )}>
-                <AvatarImage src={otherUser?.avatar_url || undefined} />
-                <AvatarFallback className={cn(
-                  "font-semibold",
-                  isUnread
-                    ? "bg-gradient-to-br from-red-500/30 to-orange-500/30 text-red-300"
-                    : "bg-gradient-to-br from-green-500/30 to-emerald-500/30 text-green-300"
-                )}>
-                  {otherUser?.name
-                    ?.split(" ")
-                    .map((n) => n[0])
-                    .join("")
-                    .toUpperCase()
-                    .slice(0, 2) || "?"}
-                </AvatarFallback>
-              </Avatar>
-              {isUnread && (
-                <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500 flex items-center justify-center text-[10px] font-bold shadow-lg shadow-red-500/30"
-                >
-                  {conversation.unread_count > 9 ? "9+" : conversation.unread_count}
-                </motion.div>
-              )}
-            </div>
-
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between mb-1">
-                <div className="flex items-center gap-2">
-                  <span className={cn(
-                    "font-medium truncate",
-                    isUnread && "text-gray-900 font-semibold"
-                  )}>
-                    {otherUser?.name || "Unknown"}
-                  </span>
-                  {isPending && isInitiator && (
-                    <Badge variant="secondary" className="text-[10px] px-1.5 py-0 bg-gray-100 text-gray-600">
-                      <Clock className="w-2.5 h-2.5 mr-1" />
-                      Pending
-                    </Badge>
-                  )}
-                </div>
-                <span className="text-xs text-gray-400 flex-shrink-0">
-                  {conversation.last_message_at
-                    ? timeAgo(conversation.last_message_at)
-                    : ""}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                {conversation.last_message && (
-                  <>
-                    {conversation.last_message.sender_id === userId && (
-                      <span className="text-gray-400 flex-shrink-0">
-                        {conversation.last_message.is_read ? (
-                          <CheckCheck className="w-3.5 h-3.5 text-green-700" />
-                        ) : (
-                          <Check className="w-3.5 h-3.5" />
-                        )}
-                      </span>
-                    )}
-                    <p
-                      className={cn(
-                        "text-sm truncate",
-                        isUnread ? "text-gray-700 font-medium" : "text-gray-400"
-                      )}
-                    >
-                      {conversation.last_message.is_deleted
-                        ? "Message deleted"
-                        : conversation.last_message.content}
-                    </p>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
+    <Link href={`/messages/${conversation.id}`} className={rowClass}>
+      <Avatar className="size-11">
+        <AvatarImage src={otherUser?.avatar_url || undefined} alt="" />
+        <AvatarFallback className="bg-gray-100 text-sm font-medium text-gray-700">
+          {initials(otherUser?.name)}
+        </AvatarFallback>
+      </Avatar>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline justify-between gap-3">
+          <span className={cn("truncate", isUnread ? "font-semibold" : "font-medium")}>
+            {otherUser?.name || "Unknown"}
+          </span>
+          <span className="shrink-0 text-sm text-gray-600">
+            {conversation.last_message_at ? shortTimeAgo(conversation.last_message_at) : ""}
+          </span>
         </div>
-      </Link>
-    </motion.div>
+        <div className="mt-0.5 flex items-center gap-1.5">
+          {last && last.sender_id === userId &&
+            (last.is_read ? (
+              <CheckCheck className="size-4 shrink-0 text-gray-600" aria-label="Read" />
+            ) : (
+              <Check className="size-4 shrink-0 text-gray-600" aria-label="Sent" />
+            ))}
+          <p className={cn("min-w-0 flex-1 truncate text-sm", isUnread ? "font-medium" : "text-gray-600")}>
+            {last ? (last.is_deleted ? "Message deleted" : last.content) : ""}
+          </p>
+          {isWaiting && <span className="shrink-0 text-sm text-gray-600">Waiting for a reply</span>}
+          <CountBadge count={conversation.unread_count} />
+        </div>
+      </div>
+    </Link>
   );
 }
 
@@ -181,57 +122,29 @@ function RequestCard({ conversation, userId }: { conversation: Conversation; use
   const otherUser = conversation.participants.find((p) => p.id !== userId);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 5 }}
-      animate={{ opacity: 1, y: 0 }}
-      whileHover={{ scale: 1.01 }}
-      whileTap={{ scale: 0.99 }}
-    >
-      <Link href={`/messages/${conversation.id}`}>
-        <div className="p-4 rounded-2xl bg-gradient-to-r from-yellow-500/10 to-orange-500/10 border border-yellow-500/30 hover:border-yellow-500/50 transition-all duration-200 shadow-lg shadow-yellow-500/5">
-          <div className="flex items-center gap-3">
-            <div className="relative">
-              <Avatar className="w-12 h-12 ring-2 ring-yellow-500/50">
-                <AvatarImage src={otherUser?.avatar_url || undefined} />
-                <AvatarFallback className="bg-gradient-to-br from-yellow-500/30 to-orange-500/30 text-yellow-300 font-semibold">
-                  {otherUser?.name
-                    ?.split(" ")
-                    .map((n) => n[0])
-                    .join("")
-                    .toUpperCase()
-                    .slice(0, 2) || "?"}
-                </AvatarFallback>
-              </Avatar>
-              <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-yellow-500 flex items-center justify-center shadow-lg shadow-yellow-500/30">
-                <Sparkles className="w-3 h-3 text-black" />
-              </div>
-            </div>
-
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="font-medium truncate text-yellow-100">
-                  {otherUser?.name || "Unknown"}
-                </span>
-                <Badge className="text-[10px] px-1.5 py-0 bg-yellow-500/20 text-yellow-800 border-yellow-500/30">
-                  New Request
-                </Badge>
-              </div>
-              {conversation.last_message && (
-                <p className="text-sm text-yellow-200/60 truncate">
-                  {conversation.last_message.content}
-                </p>
-              )}
-            </div>
-          </div>
+    <Link href={`/messages/${conversation.id}`} className={rowClass}>
+      <Avatar className="size-11">
+        <AvatarImage src={otherUser?.avatar_url || undefined} alt="" />
+        <AvatarFallback className="bg-gray-100 text-sm font-medium text-gray-700">
+          {initials(otherUser?.name)}
+        </AvatarFallback>
+      </Avatar>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="truncate font-semibold">{otherUser?.name || "Unknown"}</span>
+          <span className="shrink-0 text-sm font-medium text-primary">New request</span>
         </div>
-      </Link>
-    </motion.div>
+        {conversation.last_message && (
+          <p className="mt-0.5 truncate text-sm text-gray-600">{conversation.last_message.content}</p>
+        )}
+      </div>
+    </Link>
   );
 }
 
 function ConversationSkeleton() {
   return (
-    <div className="p-4 rounded-2xl bg-white border border-gray-100 shadow-sm">
+    <div className="p-4 rounded-xl bg-white border border-gray-200">
       <div className="flex items-center gap-3">
         <Skeleton className="w-12 h-12 rounded-full" />
         <div className="flex-1">
@@ -372,13 +285,13 @@ function QuestChatDialogInMessages({
         {/* Quest Info Panel */}
         {showQuestInfo ? (
           <div className="flex-1 overflow-y-auto p-4 space-y-5">
-            {/* Quest Details */}
+            {/* Quest details */}
             <div className="space-y-2">
-              <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Quest Details</h3>
+              <h3 className="text-xs font-semibold text-gray-400 ">Quest details</h3>
 
-              <div className="p-4 rounded-xl bg-white border border-gray-100 shadow-sm space-y-3">
+              <div className="p-4 rounded-xl bg-white border border-gray-200 space-y-3">
                 <div className="flex items-start gap-3">
-                  <Calendar className="w-5 h-5 text-violet-600 mt-0.5" />
+                  <Calendar className="w-5 h-5 text-primary mt-0.5" />
                   <div>
                     <p className="text-sm text-gray-500">When</p>
                     <p className="text-gray-900 font-medium">{formatDateTime(currentQuest.start_time)}</p>
@@ -389,7 +302,7 @@ function QuestChatDialogInMessages({
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <MapPin className="w-5 h-5 text-green-700 mt-0.5" />
+                  <MapPin className="w-5 h-5 text-primary mt-0.5" />
                   <div>
                     <p className="text-sm text-gray-500">Where</p>
                     <p className="text-gray-900 font-medium">{currentQuest.location}</p>
@@ -416,7 +329,7 @@ function QuestChatDialogInMessages({
 
             {/* Participants */}
             <div className="space-y-2">
-              <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
+              <h3 className="text-xs font-semibold text-gray-400 ">
                 Participants ({currentQuest.current_participants}/{currentQuest.max_participants})
               </h3>
 
@@ -424,19 +337,19 @@ function QuestChatDialogInMessages({
                 {/* Host */}
                 <Link
                   href={`/profile/${currentQuest.host.id}`}
-                  className="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-100 shadow-sm hover:bg-gray-50 transition-colors group"
+                  className="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-200 hover:bg-gray-50 transition-colors group"
                   onClick={() => onClose()}
                 >
-                  <Avatar className="w-10 h-10 ring-2 ring-blue-500/30">
+                  <Avatar className="w-10 h-10">
                     <AvatarImage src={currentQuest.host.avatar_url || undefined} />
-                    <AvatarFallback className="bg-violet-100 text-violet-600">
+                    <AvatarFallback className="bg-gray-100 text-gray-700">
                       {currentQuest.host.name.charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="font-medium truncate">{currentQuest.host.name}</span>
-                      <Badge className="text-[10px] px-1.5 py-0 bg-violet-100 text-violet-600 border-violet-200">
+                      <Badge className="text-[10px] px-1.5 py-0 bg-gray-100 text-gray-700">
                         Host
                       </Badge>
                     </div>
@@ -452,7 +365,7 @@ function QuestChatDialogInMessages({
                     <Link
                       key={participant.user.id}
                       href={`/profile/${participant.user.id}`}
-                      className="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-100 shadow-sm hover:bg-gray-50 transition-colors group"
+                      className="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-200 hover:bg-gray-50 transition-colors group"
                       onClick={() => onClose()}
                     >
                       <Avatar className="w-10 h-10">
@@ -481,18 +394,18 @@ function QuestChatDialogInMessages({
               {/* Edit Button for Host */}
               {isHost && (
                 <Link href={`/quests/${quest.id}/edit`} onClick={() => onClose()}>
-                  <Button variant="outline" className="w-full border-gray-200 hover:bg-gray-100 hover:border-zinc-600">
+                  <Button variant="outline" className="w-full border-gray-200 hover:bg-gray-100">
                     <Pencil className="w-4 h-4 mr-2" />
-                    Edit Quest
+                    Edit quest
                   </Button>
                 </Link>
               )}
 
-              {/* View Full Quest Page */}
+              {/* Open the full quest page */}
               <Link href={`/quests/${quest.id}`} onClick={() => onClose()}>
                 <Button variant="ghost" className="w-full text-gray-500 hover:text-gray-900 hover:bg-gray-50">
                   <ExternalLink className="w-4 h-4 mr-2" />
-                  View Full Quest Page
+                  Open the full quest page
                 </Button>
               </Link>
             </div>
@@ -558,7 +471,7 @@ function QuestChatDialogInMessages({
                     className={cn(
                       "max-w-[70%] rounded-lg px-3 py-2 relative",
                       isOwnMessage
-                        ? "bg-green-600 text-white"
+                        ? "bg-primary text-white"
                         : "bg-gray-100"
                     )}
                   >
@@ -566,14 +479,14 @@ function QuestChatDialogInMessages({
                       <p className="text-xs text-gray-500 mb-0.5">
                         {message.sender.name}
                         {message.sender.id === quest.host.id && (
-                          <span className="ml-1 text-green-700">(Host)</span>
+                          <span className="ml-1 text-primary">(Host)</span>
                         )}
                       </p>
                     )}
                     {/* Reply Preview */}
                     {message.reply_to && !message.is_deleted && (
-                      <div className="mb-1.5 px-2 py-1 rounded border-l-2 border-green-400/50 bg-black/20 text-xs">
-                        <p className="text-green-300 font-medium">{message.reply_to.sender.name}</p>
+                      <div className="mb-1.5 px-2 py-1 rounded border-l-2 border-current/40 bg-black/5 text-xs">
+                        <p className="text-primary font-medium">{message.reply_to.sender.name}</p>
                         <p className="text-gray-500 line-clamp-1">{message.reply_to.content}</p>
                       </div>
                     )}
@@ -587,7 +500,7 @@ function QuestChatDialogInMessages({
                     <p
                       className={cn(
                         "text-xs mt-1",
-                        isOwnMessage ? "text-green-200" : "text-gray-400"
+                        isOwnMessage ? "text-white/80" : "text-gray-400"
                       )}
                     >
                       {timeAgo(message.created_at)}
@@ -596,7 +509,7 @@ function QuestChatDialogInMessages({
                     {!message.is_deleted && (
                       <button
                         onClick={() => setReplyTo({ id: message.id, senderName: message.sender.name, content: message.content })}
-                        className="absolute -top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded-full bg-white/90 hover:bg-white shadow-sm border border-gray-100"
+                        className="absolute -top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded-full bg-white/90 hover:bg-white shadow-sm border border-gray-200"
                         title="Reply"
                       >
                         <Reply className="w-3 h-3 text-gray-700" />
@@ -616,10 +529,10 @@ function QuestChatDialogInMessages({
         >
           {/* Reply Preview */}
           {replyTo && (
-            <div className="mb-2 flex items-center gap-2 px-3 py-2 bg-green-500/10 border border-green-500/20 rounded-lg">
-              <Reply className="w-4 h-4 text-green-700 shrink-0" />
+            <div className="mb-2 flex items-center gap-2 px-3 py-2 bg-gray-100 border border-gray-200 rounded-lg">
+              <Reply className="w-4 h-4 text-primary shrink-0" />
               <div className="flex-1 min-w-0">
-                <p className="text-xs text-green-700">Replying to {replyTo.senderName}</p>
+                <p className="text-xs text-primary">Replying to {replyTo.senderName}</p>
                 <p className="text-xs text-gray-500 truncate">{replyTo.content}</p>
               </div>
               <button
@@ -637,13 +550,13 @@ function QuestChatDialogInMessages({
               value={messageInput}
               onChange={(e) => setMessageInput(e.target.value)}
               placeholder="Type a message..."
-              className="flex-1 bg-white border-gray-100"
+              className="flex-1 bg-white border-gray-200"
               disabled={sendMessageMutation.isPending}
             />
             <Button
               type="submit"
               size="icon"
-              className="bg-green-600 hover:bg-green-700"
+              className="bg-primary hover:bg-york-red-dark text-white"
               disabled={!messageInput.trim() || sendMessageMutation.isPending}
             >
               {sendMessageMutation.isPending ? (
@@ -749,63 +662,23 @@ function QuestChatCardWithUnread({
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 5 }}
-      animate={{ opacity: 1, y: 0 }}
-      whileHover={{ scale: 1.01 }}
-      whileTap={{ scale: 0.99 }}
-    >
-      <button
-        onClick={onOpenChat}
-        className={cn(
-          "w-full p-4 rounded-2xl border transition-all duration-200 text-left group",
-          isRead
-            ? "bg-gradient-to-r from-green-500/10 to-emerald-500/10 border-green-500/30 hover:border-green-500/50"
-            : "bg-gradient-to-r from-red-500/10 to-orange-500/10 border-red-500/30 hover:border-red-500/50"
-        )}
-      >
-        <div className="flex items-center gap-3">
-          <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center relative", catConfig.color)}>
-            <Icon className="w-6 h-6" />
-            {!isRead && unreadCount > 0 && (
-              <div className="absolute -top-1 -right-1 min-w-[18px] h-[18px] flex items-center justify-center px-1 text-[10px] font-bold text-white bg-red-500 rounded-full">
-                {unreadCount > 9 ? "9+" : unreadCount}
-              </div>
-            )}
-          </div>
-
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between mb-1">
-              <span className={cn(
-                "font-medium truncate",
-                isRead ? "text-gray-400" : "text-gray-700"
-              )}>
-                {quest.activity}
-              </span>
-              <span className="text-xs text-gray-400 flex-shrink-0">
-                {formatTime(quest.start_time)}
-              </span>
-            </div>
-            <div className="flex items-center gap-2 text-xs text-gray-500">
-              <Users className={cn("w-3 h-3", isRead ? "text-green-700" : "text-red-700")} />
-              <span>{currentParticipants} participants</span>
-              <span className="text-gray-500">•</span>
-              <MapPin className="w-3 h-3" />
-              <span className="truncate">{quest.location}</span>
-            </div>
-          </div>
-
-          <div className={cn(
-            "p-2 rounded-lg transition-colors",
-            isRead
-              ? "bg-green-500/20 group-hover:bg-green-500/30"
-              : "bg-red-500/20 group-hover:bg-red-500/30"
-          )}>
-            <MessageCircle className={cn("w-5 h-5", isRead ? "text-green-700" : "text-red-700")} />
-          </div>
-        </div>
-      </button>
-    </motion.div>
+    <button type="button" onClick={onOpenChat} className={rowClass}>
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-gray-100">
+        <Icon className="size-5 text-primary" strokeWidth={1.75} aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-baseline justify-between gap-3">
+          <span className={cn("truncate", isRead ? "font-medium" : "font-semibold")}>{quest.activity}</span>
+          <span className="shrink-0 text-sm text-gray-600">{formatTime(quest.start_time)}</span>
+        </span>
+        <span className="mt-0.5 flex items-center gap-1.5 text-sm text-gray-600">
+          <span className="min-w-0 flex-1 truncate">
+            {currentParticipants} going, {quest.location}
+          </span>
+          <CountBadge count={unreadCount} />
+        </span>
+      </span>
+    </button>
   );
 }
 
@@ -883,71 +756,40 @@ export default function MessagesPage() {
   // Auth guard - MUST be after all hooks
   if (!isAuthenticated) {
     return (
-      <div className="px-4 py-6">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center">
-            <MessageCircle className="w-5 h-5 text-blue-700" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold">Messages</h1>
-            <p className="text-sm text-gray-400">Your conversations</p>
-          </div>
-        </div>
-        <div className="flex flex-col items-center justify-center py-16 text-center">
-          <div className="w-20 h-20 rounded-full bg-blue-500/10 flex items-center justify-center mb-6">
-            <MessageCircle className="w-10 h-10 text-blue-700" />
-          </div>
-          <h2 className="text-xl font-semibold mb-2">Sign in to access Messages</h2>
-          <p className="text-gray-400 mb-6 max-w-md">
-            Chat with verified York University students and manage your conversations.
-          </p>
-          <Link href="/auth/login">
-            <Button className="bg-blue-600 hover:bg-blue-700">
-              Sign In to Continue
-            </Button>
-          </Link>
-        </div>
-      </div>
+      <SignInPrompt
+        title="Messages"
+        description="Talk to buyers, sellers and quest hosts without sharing your number."
+      />
     );
   }
 
   return (
-    <div className="px-4 py-6">
-      {/* Header */}
-      <div className="flex items-center gap-3 mb-6">
-        <div className="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center">
-          <MessageCircle className="w-5 h-5 text-blue-700" />
-        </div>
-        <div>
-          <h1 className="text-xl font-bold">Messages</h1>
-          <p className="text-sm text-gray-400">Your private conversations</p>
-        </div>
-      </div>
+    <Page width="narrow">
+      <PageHeader title="Messages" description="Private chats with buyers, sellers and quest groups." />
 
       {/* Notification opt-in banner */}
       {!notifBannerDismissed && (
-        <div className="mb-4 flex items-center gap-3 px-4 py-3 rounded-xl bg-blue-500/10 border border-blue-500/20">
-          <MessageCircle className="w-4 h-4 text-blue-700 shrink-0" />
-          <p className="text-sm text-blue-300 flex-1">
-            Enable notifications to get alerted when someone messages you.
+        <div className="mb-5 flex items-center gap-3 rounded-xl bg-gray-100 px-4 py-3">
+          <p className="flex-1 text-sm">
+            Get a notification when someone messages you.
           </p>
           <Button
             size="sm"
-            className="bg-blue-600 hover:bg-blue-700 text-white text-xs h-7 px-3"
+            className="bg-primary hover:bg-york-red-dark text-white "
             onClick={async () => {
               await subscribe();
               setNotifBannerDismissed(true);
               localStorage.setItem("push_banner_dismissed", "true");
             }}
           >
-            Enable
+            Turn on
           </Button>
           <button
             onClick={() => {
               setNotifBannerDismissed(true);
               localStorage.setItem("push_banner_dismissed", "true");
             }}
-            className="p-1 hover:bg-white/10 rounded text-gray-400 hover:text-gray-300"
+            className="p-1 hover:bg-gray-100 rounded text-gray-400 hover:text-gray-300"
             aria-label="Dismiss"
           >
             <X className="w-4 h-4" />
@@ -956,51 +798,27 @@ export default function MessagesPage() {
       )}
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="w-full mb-4 bg-white border border-gray-100 shadow-sm p-1 rounded-xl">
+        <TabsList className="mb-5 w-full bg-gray-100 p-1">
           <TabsTrigger
             value="all"
-            className="flex-1 rounded-lg data-[state=active]:bg-primary/10 transition-all"
+            className="flex-1 gap-2"
           >
             All
-            {totalUnread > 0 && (
-              <motion.span
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                className="ml-1.5 px-1.5 py-0.5 text-[10px] rounded-full bg-gradient-to-r from-red-500 to-orange-500 text-white font-bold"
-              >
-                {totalUnread > 99 ? "99+" : totalUnread}
-              </motion.span>
-            )}
+            <CountBadge count={totalUnread} />
           </TabsTrigger>
           <TabsTrigger
             value="quests"
-            className="flex-1 rounded-lg data-[state=active]:bg-primary/10 transition-all relative"
+            className="flex-1 gap-2"
           >
             Quests
-            {totalUnreadQuestMessages > 0 && (
-              <motion.span
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                className="ml-1.5 px-1.5 py-0.5 text-[10px] rounded-full font-bold bg-gradient-to-r from-red-500 to-orange-500 text-white"
-              >
-                {totalUnreadQuestMessages > 99 ? "99+" : totalUnreadQuestMessages}
-              </motion.span>
-            )}
+            <CountBadge count={totalUnreadQuestMessages} />
           </TabsTrigger>
           <TabsTrigger
             value="requests"
-            className="flex-1 rounded-lg data-[state=active]:bg-primary/10 transition-all relative"
+            className="flex-1 gap-2"
           >
             Requests
-            {pendingRequests.length > 0 && (
-              <motion.span
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                className="ml-1.5 px-1.5 py-0.5 text-[10px] rounded-full bg-gradient-to-r from-yellow-500 to-orange-500 text-black font-bold"
-              >
-                {pendingRequests.length}
-              </motion.span>
-            )}
+            <CountBadge count={pendingRequests.length} />
           </TabsTrigger>
         </TabsList>
 
@@ -1012,30 +830,15 @@ export default function MessagesPage() {
               <ConversationSkeleton />
             </>
           ) : conversations.length === 0 ? (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="text-center py-16"
-            >
-              <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-blue-500/10 flex items-center justify-center">
-                <Inbox className="w-10 h-10 text-blue-700" />
-              </div>
-              <h3 className="text-lg font-medium mb-2">No conversations yet</h3>
-              <p className="text-sm text-gray-400 max-w-xs mx-auto">
-                Start a conversation from a marketplace listing or side quest to connect with other students
-              </p>
-            </motion.div>
+            <EmptyState
+              icon={Inbox}
+              title="No conversations yet"
+              description="Start a conversation from a marketplace listing or side quest to connect with other students."
+            />
           ) : (
             <>
-              {conversations.map((conversation, i) => (
-                <motion.div
-                  key={conversation.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.05 }}
-                >
-                  <ConversationCard conversation={conversation} userId={user?.id} />
-                </motion.div>
+              {conversations.map((conversation) => (
+                <ConversationCard key={conversation.id} conversation={conversation} userId={user?.id} />
               ))}
 
               {hasNextPage && (
@@ -1064,34 +867,19 @@ export default function MessagesPage() {
               <ConversationSkeleton />
             </>
           ) : allQuestChats.length === 0 ? (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="text-center py-16"
-            >
-              <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-blue-500/10 flex items-center justify-center">
-                <Users className="w-10 h-10 text-blue-700" />
-              </div>
-              <h3 className="text-lg font-medium mb-2">No quest chats yet</h3>
-              <p className="text-sm text-gray-400 max-w-xs mx-auto">
-                Join or create a Side Quest to start group chatting with other participants
-              </p>
-            </motion.div>
+            <EmptyState
+              icon={Users}
+              title="No quest chats yet"
+              description="Join or create a Side Quest to start group chatting with other participants."
+            />
           ) : (
-            allQuestChats.map((quest, i) => (
-              <motion.div
-                key={quest.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.05 }}
-              >
-                <QuestChatCardWithUnread
+            allQuestChats.map((quest) => (
+              <QuestChatCardWithUnread key={quest.id}
                   quest={quest}
                   onOpenChat={() => handleOpenQuestChat(quest)}
                   viewedTimestamp={viewedTimestamps[quest.id]}
                   onUnreadCountChange={handleUnreadCountChange}
                 />
-              </motion.div>
             ))
           )}
         </TabsContent>
@@ -1103,29 +891,14 @@ export default function MessagesPage() {
               <ConversationSkeleton />
             </>
           ) : pendingRequests.length === 0 ? (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="text-center py-16"
-            >
-              <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-blue-500/10 flex items-center justify-center">
-                <Sparkles className="w-10 h-10 text-blue-700" />
-              </div>
-              <h3 className="text-lg font-medium mb-2">No pending requests</h3>
-              <p className="text-sm text-gray-400 max-w-xs mx-auto">
-                When someone sends you a message request, it will appear here
-              </p>
-            </motion.div>
+            <EmptyState
+              icon={Sparkles}
+              title="No pending requests"
+              description="When someone sends you a message request, it will appear here."
+            />
           ) : (
-            pendingRequests.map((request, i) => (
-              <motion.div
-                key={request.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.05 }}
-              >
-                <RequestCard conversation={request} userId={user?.id} />
-              </motion.div>
+            pendingRequests.map((request) => (
+              <RequestCard key={request.id} conversation={request} userId={user?.id} />
             ))
           )}
         </TabsContent>
@@ -1139,6 +912,6 @@ export default function MessagesPage() {
           onClose={() => setSelectedQuest(null)}
         />
       )}
-    </div>
+    </Page>
   );
 }

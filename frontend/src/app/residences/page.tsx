@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { cardClass, Page, PageHeader, Segmented, SignInPrompt } from "@/components/page";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -185,33 +186,32 @@ export default function ResidencesPage() {
     const element = document.getElementById(`message-${messageId}`);
     if (element) {
       element.scrollIntoView({ behavior: "smooth", block: "center" });
-      element.classList.add("bg-purple-500/20");
-      setTimeout(() => element.classList.remove("bg-purple-500/20"), 2000);
+      element.classList.add("bg-gray-100");
+      setTimeout(() => element.classList.remove("bg-gray-100"), 2000);
     }
   };
 
   const renderBrowseView = () => (
     <div className="space-y-6">
-      {/* My Residences */}
+      {/* My residences */}
       {isAuthenticated && myResidences && myResidences.residences.length > 0 && (
-        <div className="p-4 rounded-xl bg-white border border-gray-100 shadow-sm">
-          <h3 className="text-sm font-medium text-gray-500 mb-3">My Residences</h3>
+        <div className="p-4 rounded-xl bg-white border border-gray-200">
+          <h3 className="text-sm font-medium text-gray-500 mb-3">My residences</h3>
           <div className="flex flex-wrap gap-2">
             {myResidences.residences.map((membership) => (
               <motion.div
                 key={membership.residence.id}
-                whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => {
                   setSelectedResidence(membership.residence);
                   setSelectedChannel(membership.channel);
                   setViewMode("chat");
                 }}
-                className="relative px-3 py-2 rounded-lg bg-purple-500/10 border border-purple-500/30 cursor-pointer"
+                className="relative px-3 py-2 rounded-lg bg-gray-100 border border-gray-200 cursor-pointer"
               >
-                <span className="text-sm text-purple-300">{membership.residence.name}</span>
+                <span className="text-sm text-primary">{membership.residence.name}</span>
                 {membership.unread_count > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] flex items-center justify-center px-1 text-[10px] font-bold text-white bg-red-500 rounded-full">
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] flex items-center justify-center px-1 text-[10px] font-bold text-white bg-primary rounded-full">
                     {membership.unread_count > 99 ? "99+" : membership.unread_count}
                   </span>
                 )}
@@ -229,7 +229,7 @@ export default function ResidencesPage() {
           ))}
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[...(residenceList?.keele ?? []), ...(residenceList?.glendon ?? [])].map((residence) => {
             const joined = isResidenceMember(residence.id);
             return (
@@ -237,22 +237,12 @@ export default function ResidencesPage() {
                 key={residence.id}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => handleResidenceClick(residence)}
-                className={cn(
-                  "flex items-center justify-between p-4 rounded-xl cursor-pointer border transition-colors",
-                  joined
-                    ? "bg-purple-500/5 border-purple-500/30"
-                    : "bg-white/5 hover:bg-white/10 border-gray-200"
-                )}
+                className={cn(cardClass, "flex cursor-pointer items-center justify-between p-4")}
               >
                 <div className="flex items-center gap-3">
-                  <div className={cn(
-                    "w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0",
-                    joined ? "bg-purple-500/20" : "bg-white/5"
-                  )}>
-                    <Building2 className={cn("w-4 h-4", joined ? "text-purple-700" : "text-gray-500")} />
-                  </div>
+                  <Building2 className="size-5 shrink-0 text-primary" strokeWidth={1.75} aria-hidden />
                   <div>
-                    <p className="font-medium text-sm">{residence.name}</p>
+                    <p className="font-medium">{residence.name}</p>
                     <div className="flex items-center gap-1 mt-0.5 text-gray-400">
                       <Users className="w-3 h-3" />
                       <span className="text-xs">{residence.member_count} members</span>
@@ -260,7 +250,7 @@ export default function ResidencesPage() {
                   </div>
                 </div>
                 {joined && (
-                  <span className="text-[10px] text-purple-700 font-medium">Joined</span>
+                  <span className="text-sm font-medium text-gray-600">Joined</span>
                 )}
               </motion.div>
             );
@@ -271,9 +261,9 @@ export default function ResidencesPage() {
   );
 
   const renderChatView = () => (
-    <div className="flex flex-col h-[calc(100vh-12rem)]">
+    <div className="flex flex-col h-[calc(100dvh-13rem)] md:h-[calc(100dvh-9.5rem)] min-h-[420px] overflow-hidden rounded-xl border border-gray-200">
       {/* Chat Header */}
-      <div className="flex items-center gap-3 p-4 bg-white/5 border-b border-gray-200 rounded-t-xl">
+      <div className="flex items-center gap-3 p-4 bg-gray-50 border-b border-gray-200">
         <Button
           variant="ghost"
           size="sm"
@@ -289,7 +279,7 @@ export default function ResidencesPage() {
         </Button>
         <div className="flex-1">
           <div className="flex items-center gap-2">
-            <Building2 className="w-4 h-4 text-purple-700" />
+            <Building2 className="w-4 h-4 text-primary" />
             <span className="font-medium text-sm">{selectedResidence?.name}</span>
             {showParticipants && (
               <>
@@ -306,7 +296,7 @@ export default function ResidencesPage() {
         <Button
           variant="ghost"
           size="sm"
-          className={cn(showParticipants ? "text-purple-700" : "text-gray-500")}
+          className={cn(showParticipants ? "text-primary" : "text-gray-500")}
           onClick={() => setShowParticipants((v) => !v)}
         >
           <Users className="w-4 h-4" />
@@ -316,7 +306,7 @@ export default function ResidencesPage() {
         <Button
           variant="ghost"
           size="sm"
-          className="text-red-700 hover:text-red-800"
+          className="text-destructive hover:text-destructive"
           onClick={() => selectedResidence && leaveMutation.mutate(selectedResidence.id)}
         >
           <LogOut className="w-4 h-4" />
@@ -331,7 +321,7 @@ export default function ResidencesPage() {
             {participantsLoading ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {[...Array(6)].map((_, i) => (
-                  <div key={i} className="flex items-center gap-3 p-3 rounded-xl bg-white/5">
+                  <div key={i} className="flex items-center gap-3 p-3 rounded-xl bg-gray-50">
                     <Skeleton className="w-10 h-10 rounded-full flex-shrink-0" />
                     <Skeleton className="h-4 flex-1" />
                   </div>
@@ -347,11 +337,11 @@ export default function ResidencesPage() {
                     <Link
                       key={p.id}
                       href={`/profile/${p.id}`}
-                      className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/5 hover:bg-white/10 hover:border-gray-200 transition-colors"
+                      className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 border border-gray-200 hover:bg-gray-100 hover:border-gray-200 transition-colors"
                     >
                       <Avatar className="w-10 h-10 flex-shrink-0">
                         <AvatarImage src={p.avatar_url ?? undefined} />
-                        <AvatarFallback className="text-xs bg-purple-500/10 text-purple-700">
+                        <AvatarFallback className="text-xs bg-gray-100 text-gray-700">
                           {p.name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
@@ -383,12 +373,12 @@ export default function ResidencesPage() {
               ) : !messages?.messages?.length ? (
                 <div className="py-8 px-4">
                   <div className="max-w-lg mx-auto text-center">
-                    <div className="w-16 h-16 mx-auto rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center mb-4">
-                      <Building2 className="w-8 h-8 text-purple-700" />
+                    <div className="w-16 h-16 mx-auto rounded-2xl bg-gray-100 border border-gray-200 flex items-center justify-center mb-4">
+                      <Building2 className="w-8 h-8 text-primary" />
                     </div>
                     <h2 className="text-xl font-bold text-gray-900 mb-1">{selectedResidence?.name}</h2>
                     <p className="text-gray-500 text-sm mb-6">{selectedResidence?.campus} Campus</p>
-                    <div className="p-4 rounded-xl bg-white border border-gray-100 shadow-sm text-left">
+                    <div className="p-4 rounded-xl bg-white border border-gray-200 text-left">
                       <p className="text-sm text-gray-500">
                         This is the general chat for your residence. Say hi to your neighbours!
                       </p>
@@ -440,61 +430,30 @@ export default function ResidencesPage() {
 
   if (!isAuthenticated) {
     return (
-      <div className="container mx-auto px-4 py-6 max-w-4xl">
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold mb-1">Residence Chat</h1>
-          <p className="text-sm text-gray-400">Connect with your on-campus neighbours</p>
-        </div>
-        <div className="flex flex-col items-center justify-center py-16 text-center">
-          <div className="w-20 h-20 rounded-full bg-purple-500/10 flex items-center justify-center mb-6">
-            <Building2 className="w-10 h-10 text-purple-700" />
-          </div>
-          <h2 className="text-xl font-semibold mb-2">Sign in to access Residence Chat</h2>
-          <p className="text-gray-400 mb-6 max-w-md">
-            Join your residence chat room and connect with students living in the same building.
-          </p>
-          <Link href="/auth/login">
-            <Button className="bg-purple-600 hover:bg-purple-700">
-              Sign In to Continue
-            </Button>
-          </Link>
-        </div>
-      </div>
+      <SignInPrompt
+        title="Link Up"
+        description="Meet the people in your building before you share an elevator."
+      />
     );
   }
 
   return (
-    <div className="container mx-auto px-4 py-6 max-w-4xl">
-      {/* Page Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="mb-6 flex items-center gap-3"
-      >
-        <div className="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center">
-          <Building2 className="w-5 h-5 text-purple-700" />
-        </div>
-        <div>
-          <h1 className="text-2xl font-bold mb-1">Residence Chat</h1>
-          <p className="text-sm text-gray-400">
-            {viewMode === "browse"
-              ? "Connect with on-campus neighbours"
-              : `Chatting in ${selectedResidence?.name}`}
-          </p>
-        </div>
-      </motion.div>
+    <Page>
+      {viewMode === "browse" && (
+        <PageHeader title="Link Up" description="Chat rooms for your courses and your residence." />
+      )}
 
       {/* Tab Switcher */}
       {viewMode === "browse" && (
-        <div className="flex gap-1 p-1 mb-5 bg-white border border-gray-100 shadow-sm rounded-xl w-fit">
-          <Link href="/courses">
-            <button className="px-4 py-1.5 rounded-lg text-sm font-medium transition-colors text-gray-500 hover:text-gray-900">
-              Courses
-            </button>
-          </Link>
-          <button className="px-4 py-1.5 rounded-lg text-sm font-medium transition-colors bg-purple-500/20 text-purple-700">
-            Residence
-          </button>
+        <div className="mb-6">
+          <Segmented
+            label="Kind of chat room"
+            options={[
+              { value: "courses", label: "Courses", href: "/courses" },
+              { value: "residences", label: "Residences", href: "/residences" },
+            ]}
+            value="residences"
+          />
         </div>
       )}
 
@@ -516,8 +475,8 @@ export default function ResidencesPage() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-purple-700" />
-              Join Residence Chat
+              <Building2 className="w-5 h-5 text-primary" />
+              Join residence chat
             </DialogTitle>
             <DialogDescription>
               Join the general chat room for this residence to connect with your neighbours.
@@ -526,7 +485,7 @@ export default function ResidencesPage() {
 
           {previewResidence && (
             <div className="py-4">
-              <div className="p-4 rounded-xl bg-white border border-gray-100 shadow-sm">
+              <div className="p-4 rounded-xl bg-white border border-gray-200">
                 <p className="font-medium">{previewResidence.name}</p>
                 <p className="text-sm text-gray-500 mt-1">{previewResidence.campus} Campus</p>
                 <div className="flex items-center gap-1 mt-2 text-gray-400">
@@ -544,18 +503,18 @@ export default function ResidencesPage() {
             <Button
               onClick={handleJoin}
               disabled={joinMutation.isPending}
-              className="bg-purple-600 hover:bg-purple-700"
+              className="bg-primary hover:bg-york-red-dark text-white"
             >
               {joinMutation.isPending ? (
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
               ) : (
                 <Building2 className="w-4 h-4 mr-2" />
               )}
-              Join Chat
+              Join chat
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </Page>
   );
 }

@@ -21,6 +21,7 @@ import {
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Page, PageHeader, Segmented, SignInPrompt } from "@/components/page";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -292,9 +293,9 @@ export default function CoursesPage() {
     if (element) {
       element.scrollIntoView({ behavior: "smooth", block: "center" });
       // Add highlight effect
-      element.classList.add("bg-purple-500/20");
+      element.classList.add("bg-gray-100");
       setTimeout(() => {
-        element.classList.remove("bg-purple-500/20");
+        element.classList.remove("bg-gray-100");
       }, 2000);
     }
   };
@@ -332,21 +333,21 @@ export default function CoursesPage() {
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
         <Input
-          placeholder="Search courses by code or name..."
+          placeholder="Search by course code or name"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-10 bg-white border-gray-100"
+          className="pl-10 bg-white border-gray-200"
         />
       </div>
 
-      {/* Search Results */}
+      {/* Search results */}
       {searchQuery.length >= 2 && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="p-4 rounded-xl bg-white border border-gray-100 shadow-sm"
+          className="p-4 rounded-xl bg-white border border-gray-200"
         >
-          <h3 className="text-sm font-medium text-gray-500 mb-3">Search Results</h3>
+          <h3 className="text-sm font-medium text-gray-500 mb-3">Search results</h3>
           {searchLoading ? (
             <div className="space-y-2">
               {[...Array(3)].map((_, i) => (
@@ -360,21 +361,20 @@ export default function CoursesPage() {
               {searchResults?.results.map((course) => (
                 <motion.div
                   key={course.id}
-                  whileHover={{ scale: 1.01 }}
                   whileTap={{ scale: 0.99 }}
                   onClick={() => handleCourseClick(course as Course)}
                   className={cn(
                     "p-3 rounded-lg cursor-pointer transition-colors",
-                    "bg-white hover:bg-gray-50 border border-gray-100 shadow-sm",
+                    "bg-white hover:bg-gray-50 border border-gray-200",
                     isCourseMember(course.id) && "border-primary/30"
                   )}
                 >
                   <div className="flex items-center justify-between">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-sm text-primary">{course.code}</span>
+                        <span className="text-sm font-semibold">{course.code}</span>
                         {isCourseMember(course.id) && (
-                          <Badge variant="secondary" className="bg-primary/20 text-primary text-xs">
+                          <Badge variant="secondary" className="bg-gray-100 text-foreground text-xs">
                             Joined
                           </Badge>
                         )}
@@ -393,12 +393,12 @@ export default function CoursesPage() {
         </motion.div>
       )}
 
-      {/* Popular Courses */}
+      {/* Popular courses */}
       {!searchQuery && popularCourses.length > 0 && (
-        <div className="p-4 rounded-xl bg-white border border-gray-100 shadow-sm">
+        <div className="p-4 rounded-xl bg-white border border-gray-200">
           <h3 className="text-sm font-medium text-gray-500 mb-3 flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-primary" />
-            Popular Courses
+            Popular courses
           </h3>
           <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-hide">
             {popularCourses.map((course, idx) => (
@@ -407,19 +407,19 @@ export default function CoursesPage() {
                 whileTap={{ scale: 0.97 }}
                 onClick={() => handleCourseClick(course)}
                 className={cn(
-                  "flex-shrink-0 w-40 p-3 rounded-xl cursor-pointer border transition-colors",
+                  "flex-shrink-0 w-44 p-3 rounded-xl cursor-pointer border transition-colors",
                   isCourseMember(course.id)
-                    ? "bg-primary/5 border-primary/30"
-                    : "bg-white hover:bg-gray-50 border-gray-200"
+                    ? "bg-white border-gray-200 hover:border-primary/50"
+                    : "bg-white border-gray-200 hover:border-primary/50"
                 )}
               >
-                <p className="font-mono text-sm text-primary font-bold truncate">{course.code}</p>
+                <p className="text-sm font-semibold truncate">{course.code}</p>
                 <p className="text-xs text-gray-500 mt-1 truncate">{course.name}</p>
                 <div className="flex items-center gap-1 mt-2 text-gray-400">
                   <Users className="w-3 h-3" />
                   <span className="text-xs">{getPopularDisplayCount(idx, course.id)}</span>
                   {isCourseMember(course.id) && (
-                    <span className="ml-auto text-[10px] text-primary">Joined</span>
+                    <span className="ml-auto text-[10px] text-gray-600">Joined</span>
                   )}
                 </div>
               </motion.div>
@@ -428,25 +428,24 @@ export default function CoursesPage() {
         </div>
       )}
 
-      {/* My Courses */}
+      {/* My courses */}
       {isAuthenticated && myCourses && myCourses.courses.length > 0 && (
-        <div className="p-4 rounded-xl bg-white border border-gray-100 shadow-sm">
-          <h3 className="text-sm font-medium text-gray-500 mb-3">My Courses</h3>
+        <div className="p-4 rounded-xl bg-white border border-gray-200">
+          <h3 className="text-sm font-medium text-gray-500 mb-3">My courses</h3>
           <div className="flex flex-wrap gap-2">
             {myCourses.courses.map((membership) => (
               <motion.div
                 key={membership.course.id}
-                whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => {
                   setSelectedCourse(membership.course);
                   setViewMode("chat");
                 }}
-                className="relative px-3 py-2 rounded-lg bg-primary/10 border border-primary/30 cursor-pointer"
+                className="relative px-3 py-2 rounded-lg bg-white border border-gray-200 hover:border-primary/50 cursor-pointer"
               >
-                <span className="font-mono text-sm text-primary">{membership.course.code}</span>
+                <span className="text-sm font-semibold">{membership.course.code}</span>
                 {membership.unread_count > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] flex items-center justify-center px-1 text-[10px] font-bold text-white bg-red-500 rounded-full">
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] flex items-center justify-center px-1 text-[10px] font-bold text-white bg-primary rounded-full">
                     {membership.unread_count > 99 ? "99+" : membership.unread_count}
                   </span>
                 )}
@@ -470,7 +469,7 @@ export default function CoursesPage() {
               key={faculty.name}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="rounded-xl bg-white border border-gray-100 shadow-sm overflow-hidden"
+              className="rounded-xl bg-white border border-gray-200 overflow-hidden"
             >
               {/* Faculty Header */}
               <button
@@ -478,7 +477,7 @@ export default function CoursesPage() {
                 className="w-full px-4 py-3 flex items-center justify-between hover:bg-gray-50 transition-colors"
               >
                 <div className="flex items-center gap-3">
-                  <GraduationCap className="w-5 h-5 text-cyan-400" />
+                  <GraduationCap className="w-5 h-5 text-primary" />
                   <span className="font-medium">{faculty.name}</span>
                   <span className="text-xs text-gray-400">
                     ({faculty.programs.reduce((sum, p) => sum + p.years.reduce((s, y) => s + y.courses.length, 0), 0)})
@@ -505,7 +504,7 @@ export default function CoursesPage() {
                     {faculty.programs.map((program) => {
                       const programKey = `${faculty.name}-${program.name}`;
                       return (
-                        <div key={program.name} className="border-b border-white/5 last:border-0">
+                        <div key={program.name} className="border-b border-gray-200 last:border-0">
                           {/* Program Header */}
                           <button
                             onClick={() => toggleProgram(programKey)}
@@ -541,16 +540,15 @@ export default function CoursesPage() {
                                       {yearGroup.courses.map((course) => (
                                         <motion.button
                                           key={course.id}
-                                          whileHover={{ scale: 1.05 }}
                                           whileTap={{ scale: 0.95 }}
                                           onClick={() => handleCourseClick(course as Course)}
                                           className={cn(
-                                            "px-3 py-1.5 rounded-lg text-xs font-mono transition-colors",
-                                            "bg-white hover:bg-white/10 border border-gray-100",
+                                            "px-3 py-1.5 rounded-lg text-sm font-medium transition-colors",
+                                            "bg-white hover:bg-gray-100 border border-gray-200",
                                             isCourseMember(course.id) && "border-primary/50 bg-primary/10"
                                           )}
                                         >
-                                          <span className="text-primary">{course.code}</span>
+                                          <span>{course.code}</span>
                                           <span className="ml-2 text-gray-400">{course.member_count}</span>
                                         </motion.button>
                                       ))}
@@ -575,9 +573,9 @@ export default function CoursesPage() {
 
   // Render chat view
   const renderChatView = () => (
-    <div className="flex flex-col h-[calc(100vh-12rem)]">
+    <div className="flex flex-col h-[calc(100dvh-13rem)] md:h-[calc(100dvh-9.5rem)] min-h-[420px] overflow-hidden rounded-xl border border-gray-200">
       {/* Chat Header */}
-      <div className="flex items-center gap-3 p-4 bg-white border-b border-gray-200 rounded-t-xl">
+      <div className="flex items-center gap-3 p-4 bg-white border-b border-gray-200">
         <Button
           variant="ghost"
           size="sm"
@@ -602,7 +600,7 @@ export default function CoursesPage() {
         </Button>
         <div className="flex-1">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-primary">{selectedCourse?.code}</span>
+            <span className="font-semibold">{selectedCourse?.code}</span>
             {showParticipants ? (
               <>
                 <ChevronRight className="w-4 h-4 text-gray-400" />
@@ -622,7 +620,7 @@ export default function CoursesPage() {
         <Button
           variant="ghost"
           size="sm"
-          className="text-red-700 hover:text-red-800"
+          className="text-destructive hover:text-destructive"
           onClick={() => selectedCourse && leaveCourseMutation.mutate(selectedCourse.id)}
         >
           <LogOut className="w-4 h-4" />
@@ -639,7 +637,7 @@ export default function CoursesPage() {
         )}
         {/* Channel Sidebar */}
         <div className={cn(
-          "flex flex-col bg-white/[0.02] transition-all duration-200",
+          "flex flex-col bg-gray-50 transition-all duration-200",
           "absolute md:relative z-10 h-full",
           sidebarOpen ? "w-48 border-r border-gray-200" : "w-0 overflow-hidden",
           "md:w-48 md:overflow-visible md:border-r md:border-gray-200"
@@ -657,9 +655,9 @@ export default function CoursesPage() {
                   setSidebarOpen(false);
                 }}
                 className={cn(
-                  "w-full px-2 py-1.5 rounded flex items-center gap-2 text-sm transition-colors",
+                  "w-full px-2 py-2 rounded-lg flex items-center gap-2 text-left text-sm transition-colors",
                   showParticipants
-                    ? "bg-primary/20 text-primary"
+                    ? "bg-gray-100 text-foreground"
                     : "hover:bg-gray-50 text-gray-500"
                 )}
               >
@@ -672,16 +670,16 @@ export default function CoursesPage() {
                   key={channel.id}
                   onClick={() => handleChannelClick(channel)}
                   className={cn(
-                    "w-full px-2 py-1.5 rounded flex items-center gap-2 text-sm transition-colors",
+                    "w-full px-2 py-2 rounded-lg flex items-center gap-2 text-left text-sm transition-colors",
                     selectedChannel?.id === channel.id
-                      ? "bg-primary/20 text-primary"
+                      ? "bg-gray-100 text-foreground"
                       : "hover:bg-gray-50 text-gray-500"
                   )}
                 >
                   <Hash className="w-4 h-4 flex-shrink-0" />
                   <span className="truncate flex-1">{channel.name}</span>
                   {channel.unread_count > 0 && (
-                    <span className="min-w-[18px] h-[18px] flex items-center justify-center px-1 text-[10px] font-bold text-white bg-red-500 rounded-full">
+                    <span className="min-w-[18px] h-[18px] flex items-center justify-center px-1 text-[10px] font-bold text-white bg-primary rounded-full">
                       {channel.unread_count > 99 ? "99+" : channel.unread_count}
                     </span>
                   )}
@@ -699,7 +697,7 @@ export default function CoursesPage() {
               onClick={() => setShowVoteDialog(true)}
             >
               <Vote className="w-3 h-3 mr-1" />
-              Request Prof Channel
+              Request prof channel
             </Button>
           </div>
         </div>
@@ -728,7 +726,7 @@ export default function CoursesPage() {
                       <Link
                         key={p.id}
                         href={`/profile/${p.id}`}
-                        className="flex items-center gap-3 p-3 rounded-xl bg-white border border-white/5 hover:bg-white/10 hover:border-gray-200 transition-colors"
+                        className="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-200 hover:bg-gray-100 hover:border-gray-200 transition-colors"
                       >
                         <Avatar className="w-10 h-10 flex-shrink-0">
                           <AvatarImage src={p.avatar_url ?? undefined} />
@@ -750,8 +748,8 @@ export default function CoursesPage() {
           <>
           {/* Vote Status Banner (for general channel) */}
           {selectedChannel?.type === "general" && voteStatus && voteStatus.votes.length > 0 && (
-            <div className="p-3 bg-purple-500/10 border-b border-purple-500/20">
-              <p className="text-xs text-purple-300 mb-2">Current professor channel votes:</p>
+            <div className="p-3 bg-gray-100 border-b border-gray-200">
+              <p className="text-xs text-primary mb-2">Current professor channel votes:</p>
               <div className="flex flex-wrap gap-2">
                 {voteStatus.votes.map((vote) => (
                   <Badge
@@ -759,7 +757,7 @@ export default function CoursesPage() {
                     variant="secondary"
                     className={cn(
                       "text-xs",
-                      vote.has_voted ? "bg-purple-500/30" : "bg-white/10"
+                      vote.has_voted ? "bg-gray-100" : "bg-gray-200"
                     )}
                   >
                     {vote.prof_name}: {vote.vote_count}/{vote.threshold}
@@ -801,13 +799,13 @@ export default function CoursesPage() {
                   {/* Info Cards */}
                   <div className="space-y-3">
                     {/* General Channel Info */}
-                    <div className="p-4 rounded-xl bg-white border border-gray-100 shadow-sm">
+                    <div className="p-4 rounded-xl bg-white border border-gray-200">
                       <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-purple-500/20 flex items-center justify-center flex-shrink-0">
-                          <Hash className="w-4 h-4 text-purple-700" />
+                        <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0">
+                          <Hash className="w-4 h-4 text-primary" />
                         </div>
                         <div>
-                          <p className="font-medium text-sm text-gray-900">General Channel</p>
+                          <p className="font-medium text-sm text-gray-900">General channel</p>
                           <p className="text-xs text-gray-500 mt-1">
                             This is the main discussion channel for all students in {selectedCourse?.code}.
                             Ask questions, share resources, and connect with your classmates!
@@ -817,16 +815,16 @@ export default function CoursesPage() {
                     </div>
 
                     {/* Professor Channel Voting */}
-                    <div className="p-4 rounded-xl bg-white border border-gray-100 shadow-sm">
+                    <div className="p-4 rounded-xl bg-white border border-gray-200">
                       <div className="flex items-start gap-3">
                         <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center flex-shrink-0">
                           <Vote className="w-4 h-4 text-primary" />
                         </div>
                         <div>
-                          <p className="font-medium text-sm text-gray-900">Professor Channels</p>
+                          <p className="font-medium text-sm text-gray-900">Professor channels</p>
                           <p className="text-xs text-gray-500 mt-1">
                             Want a dedicated channel for your professor's section? Use the
-                            <span className="text-primary font-medium"> "Request Prof Channel" </span>
+                            <span className="text-primary font-medium"> "Request prof channel" </span>
                             button. When <span className="text-gray-900 font-medium">5 students</span> vote
                             for the same professor, a channel is automatically created!
                           </p>
@@ -835,18 +833,18 @@ export default function CoursesPage() {
                     </div>
 
                     {/* Auto-deletion Notice */}
-                    <div className="p-4 rounded-xl bg-yellow-500/5 border border-yellow-500/20">
+                    <div className="p-4 rounded-xl bg-gray-100 border border-gray-200">
                       <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-yellow-500/20 flex items-center justify-center flex-shrink-0">
-                          <svg className="w-4 h-4 text-yellow-800" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0">
+                          <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
                         </div>
                         <div>
-                          <p className="font-medium text-sm text-yellow-800">Auto-Cleanup</p>
+                          <p className="font-medium text-sm text-gray-900">Automatic clean-up</p>
                           <p className="text-xs text-gray-500 mt-1">
                             Professor section channels are automatically archived after
-                            <span className="text-yellow-800 font-medium"> 6 months </span>
+                            <span className="text-primary font-medium"> 6 months </span>
                             to keep things fresh each semester. The general channel stays forever.
                           </p>
                         </div>
@@ -906,7 +904,7 @@ export default function CoursesPage() {
       <Dialog open={showVoteDialog} onOpenChange={setShowVoteDialog}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Request Professor Channel</DialogTitle>
+            <DialogTitle>Request a professor channel</DialogTitle>
             <DialogDescription>
               Enter your professor's name. When 5 students vote for the same professor, a channel
               will be created automatically.
@@ -950,7 +948,7 @@ export default function CoursesPage() {
                 })
               }
               disabled={!profNameInput.trim() || voteMutation.isPending}
-              className="bg-purple-600 hover:bg-purple-700"
+              className="bg-primary hover:bg-york-red-dark text-white"
             >
               {voteMutation.isPending ? (
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -968,82 +966,41 @@ export default function CoursesPage() {
   // Auth guard
   if (!isAuthenticated) {
     return (
-      <div className="px-4 py-6">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center">
-            <GraduationCap className="w-5 h-5 text-cyan-400" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold">Course Chat</h1>
-            <p className="text-sm text-gray-400">Browse and join course chat rooms</p>
-          </div>
-        </div>
-        <div className="flex flex-col items-center justify-center py-16 text-center">
-          <div className="w-20 h-20 rounded-full bg-cyan-500/10 flex items-center justify-center mb-6">
-            <GraduationCap className="w-10 h-10 text-cyan-400" />
-          </div>
-          <h2 className="text-xl font-semibold mb-2">Sign in to access Course Chat</h2>
-          <p className="text-gray-400 mb-6 max-w-md">
-            Join course chat rooms and connect with classmates at York University.
-          </p>
-          <Link href="/auth/login">
-            <Button className="bg-cyan-500 hover:bg-cyan-600 text-black">
-              Sign In to Continue
-            </Button>
-          </Link>
-        </div>
-      </div>
+      <SignInPrompt
+        title="Link Up"
+        description="Chat rooms for your courses and your residence, with verified York students only."
+      />
     );
   }
 
   return (
-    <div className="px-4 py-6">
-      {/* Page Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="mb-6 flex items-center gap-3"
-      >
-        <div className="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center">
-          <GraduationCap className="w-5 h-5 text-cyan-400" />
-        </div>
-        <div>
-          <h1 className="text-xl font-bold">Course Chat</h1>
-          <p className="text-sm text-gray-400">
-            {viewMode === "browse"
-              ? "Browse and join across 7,706 course chat rooms"
-              : `Chatting in ${selectedCourse?.code}`}
-          </p>
-        </div>
-      </motion.div>
+    <Page>
+      {viewMode === "browse" && (
+        <PageHeader title="Link Up" description="Chat rooms for your courses and your residence." />
+      )}
 
       {/* Tab Switcher */}
       {viewMode === "browse" && (
-        <div className="flex gap-1 p-1 mb-5 bg-white border border-gray-100 shadow-sm rounded-xl w-fit">
-          <button className="px-4 py-1.5 rounded-lg text-sm font-medium transition-colors bg-cyan-500/20 text-cyan-700">
-            Courses
-          </button>
-          <Link href="/residences">
-            <button className="px-4 py-1.5 rounded-lg text-sm font-medium transition-colors text-gray-500 hover:text-gray-900">
-              Residence
-            </button>
-          </Link>
+        <div className="mb-6">
+          <Segmented
+            label="Kind of chat room"
+            options={[
+              { value: "courses", label: "Courses", href: "/courses" },
+              { value: "residences", label: "Residences", href: "/residences" },
+            ]}
+            value="courses"
+          />
         </div>
       )}
 
-      {/* Disclaimer Banner */}
       {viewMode === "browse" && (
-        <div className="mb-5 p-4 rounded-xl bg-blue-500/5 border border-blue-500/20 text-sm text-gray-500 leading-relaxed">
-          <span className="font-medium text-blue-300">How courses are organised:</span> Courses are grouped by{" "}
-          <span className="text-gray-700">Faculty → Program → Course</span>. Expand a faculty to find your program,
-          then select a course to join its chat.{" "}
-          <span className="text-gray-700">Can&apos;t find your course?</span> Use the search bar above to look it up
-          by name or course code. If it&apos;s still missing,{" "}
-          <Link href="/#send-feedback" className="text-blue-700 underline underline-offset-2 hover:text-blue-800 transition-colors">
-            report it here
+        <p className="mb-6 max-w-2xl text-gray-600">
+          Search by course code or name, or open a faculty and program below. Can&apos;t find your course?{" "}
+          <Link href="/#send-feedback" className="font-medium text-primary underline-offset-4 hover:underline">
+            Tell us which one is missing
           </Link>
           .
-        </div>
+        </p>
       )}
 
       {/* Main Content */}
@@ -1059,13 +1016,13 @@ export default function CoursesPage() {
         </motion.div>
       </AnimatePresence>
 
-      {/* Join Course Dialog */}
+      {/* Join course Dialog */}
       <Dialog open={showJoinDialog} onOpenChange={setShowJoinDialog}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <GraduationCap className="w-5 h-5 text-primary" />
-              Join Course
+              Join course
             </DialogTitle>
             <DialogDescription>
               Join the chat room for this course to connect with other students.
@@ -1074,10 +1031,10 @@ export default function CoursesPage() {
 
           {previewCourse && (
             <div className="py-4">
-              <div className="p-4 rounded-xl bg-white border border-gray-100 shadow-sm">
+              <div className="p-4 rounded-xl bg-white border border-gray-200">
                 <div className="flex items-start justify-between">
                   <div>
-                    <p className="font-mono text-lg text-primary font-bold">
+                    <p className="text-lg font-semibold">
                       {previewCourse.code}
                     </p>
                     <p className="text-sm text-gray-700 mt-1">
@@ -1117,7 +1074,7 @@ export default function CoursesPage() {
             <Button
               onClick={handleJoinCourse}
               disabled={joinCourseMutation.isPending}
-              className="bg-primary hover:bg-primary/90 text-black"
+              className="bg-primary hover:bg-york-red-dark text-white"
             >
               {joinCourseMutation.isPending ? (
                 <>
@@ -1127,13 +1084,13 @@ export default function CoursesPage() {
               ) : (
                 <>
                   <Users className="w-4 h-4 mr-2" />
-                  Join Course
+                  Join course
                 </>
               )}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </Page>
   );
 }

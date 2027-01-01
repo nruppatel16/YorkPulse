@@ -26,6 +26,7 @@ import {
   Calendar,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SignInPrompt } from "@/components/page";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -62,15 +63,15 @@ import type { GigCategory, GigLocation, Gig } from "@/types";
 const categoryConfig: Record<GigCategory, { label: string; icon: typeof GraduationCap }> = {
   academic: { label: "Academic", icon: GraduationCap },
   moving: { label: "Moving", icon: Package },
-  tech_help: { label: "Tech Help", icon: Monitor },
+  tech_help: { label: "Tech help", icon: Monitor },
   errands: { label: "Errands", icon: ShoppingBag },
   creative: { label: "Creative", icon: Palette },
   other: { label: "Other", icon: MoreHorizontal },
 };
 
 const locationLabels: Record<GigLocation, string> = {
-  on_campus: "On Campus",
-  off_campus: "Off Campus",
+  on_campus: "On campus",
+  off_campus: "Off campus",
   online: "Online",
 };
 
@@ -96,7 +97,7 @@ function timeAgo(date: string): string {
   return `${Math.floor(seconds / 86400)}d ago`;
 }
 
-export default function GigDetailPage() {
+function GigDetailContent() {
   const params = useParams();
   const router = useRouter();
   const gigId = params.id as string;
@@ -106,31 +107,6 @@ export default function GigDetailPage() {
   const { data: gig, isLoading } = useGig(gigId);
   const { data: responsesData } = useGigResponses(gigId);
 
-  // Auth guard
-  if (!isAuthenticated) {
-    return (
-      <div className="container mx-auto px-4 py-6 max-w-2xl">
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold">Quick Gigs</h1>
-          <p className="text-gray-500 text-sm">Find help or offer your services</p>
-        </div>
-        <div className="flex flex-col items-center justify-center py-16 text-center">
-          <div className="w-20 h-20 rounded-full bg-yellow-500/10 flex items-center justify-center mb-6">
-            <GraduationCap className="w-10 h-10 text-yellow-800" />
-          </div>
-          <h2 className="text-xl font-semibold mb-2">Sign in to view this gig</h2>
-          <p className="text-gray-400 mb-6 max-w-md">
-            Find help or offer your services to verified York University students.
-          </p>
-          <Link href="/auth/login">
-            <Button className="bg-yellow-500 hover:bg-yellow-600 text-black">
-              Sign In to Continue
-            </Button>
-          </Link>
-        </div>
-      </div>
-    );
-  }
   const respondMutation = useRespondToGig();
   const acceptMutation = useAcceptResponse();
   const rejectMutation = useRejectResponse();
@@ -252,7 +228,7 @@ export default function GigDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto px-4 py-6 max-w-2xl">
+      <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 md:py-10">
         <Skeleton className="w-24 h-8 mb-6" />
         <Skeleton className="w-full h-64 mb-6" />
         <Skeleton className="w-full h-32" />
@@ -262,10 +238,10 @@ export default function GigDetailPage() {
 
   if (!gig) {
     return (
-      <div className="container mx-auto px-4 py-6 max-w-2xl text-center">
+      <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 md:py-10 text-center">
         <p className="text-gray-400">Gig not found</p>
         <Button variant="link" asChild>
-          <Link href="/gigs">Back to Gigs</Link>
+          <Link href="/gigs">Back to gigs</Link>
         </Button>
       </div>
     );
@@ -274,7 +250,7 @@ export default function GigDetailPage() {
   const cat = categoryConfig[gig.category];
 
   return (
-    <div className="container mx-auto px-4 py-6 max-w-2xl">
+    <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 md:py-10">
       {/* Back Button */}
       <Button variant="ghost" size="sm" asChild className="mb-4">
         <Link href="/gigs">
@@ -287,10 +263,7 @@ export default function GigDetailPage() {
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className={cn(
-          "p-6 rounded-xl bg-white border border-gray-100 shadow-sm mb-6",
-          isOffering ? "border-green-500/20" : "border-orange-500/20"
-        )}
+        className="p-6 rounded-xl bg-white border border-gray-200 mb-6"
       >
         {/* Header */}
         <div className="flex items-start justify-between mb-4">
@@ -298,12 +271,9 @@ export default function GigDetailPage() {
             <div className="flex items-center gap-2">
               <Badge
                 variant="secondary"
-                className={cn(
-                  "text-sm",
-                  isOffering ? "bg-green-500/20 text-green-700" : "bg-orange-500/20 text-orange-700"
-                )}
+                className="text-sm bg-gray-100 text-gray-700"
               >
-                {isOffering ? "Offering" : "Need Help"}
+                {isOffering ? "Offering" : "Needs help"}
               </Badge>
               <Badge variant="outline" className="text-sm border-gray-200">
                 <cat.icon />{cat.label}
@@ -311,12 +281,7 @@ export default function GigDetailPage() {
             </div>
             <Badge
               variant="secondary"
-              className={cn(
-                "text-xs",
-                gig.status === "active" && "bg-green-500/20 text-green-700",
-                gig.status === "in_progress" && "bg-blue-500/20 text-blue-700",
-                gig.status === "completed" && "bg-zinc-500/20 text-gray-500"
-              )}
+              className="text-xs capitalize"
             >
               {gig.status.replace("_", " ")}
             </Badge>
@@ -333,12 +298,12 @@ export default function GigDetailPage() {
                 {gig.status === "in_progress" && (
                   <DropdownMenuItem onClick={handleComplete}>
                     <CheckCircle className="w-4 h-4 mr-2" />
-                    Mark as Complete
+                    Mark as complete
                   </DropdownMenuItem>
                 )}
-                <DropdownMenuItem onClick={handleDelete} className="text-red-700">
+                <DropdownMenuItem onClick={handleDelete} className="text-destructive">
                   <Trash2 className="w-4 h-4 mr-2" />
-                  Delete Gig
+                  Delete gig
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -347,11 +312,8 @@ export default function GigDetailPage() {
 
         {/* Title & Price */}
         <div className="flex items-start justify-between mb-4">
-          <h1 className="text-2xl font-bold">{gig.title}</h1>
-          <span className={cn(
-            "text-xl font-bold",
-            isOffering ? "text-green-700" : "text-orange-700"
-          )}>
+          <h1 className="text-3xl leading-tight font-bold">{gig.title}</h1>
+          <span className="text-xl font-bold text-primary">
             {formatPrice(gig)}
           </span>
         </div>
@@ -363,7 +325,7 @@ export default function GigDetailPage() {
         <div className="space-y-2 text-sm text-gray-500 mb-4">
           {gig.location && (
             <div className="flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-green-700" />
+              <MapPin className="w-4 h-4 text-primary" />
               <span>{locationLabels[gig.location]}</span>
               {gig.location_details && (
                 <span className="text-gray-400">- {gig.location_details}</span>
@@ -372,7 +334,7 @@ export default function GigDetailPage() {
           )}
           {gig.deadline && (
             <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-orange-700" />
+              <Calendar className="w-4 h-4 text-primary" />
               <span>Deadline: {new Date(gig.deadline).toLocaleDateString()}</span>
             </div>
           )}
@@ -389,10 +351,7 @@ export default function GigDetailPage() {
               <Dialog open={respondDialogOpen} onOpenChange={setRespondDialogOpen}>
                 <DialogTrigger asChild>
                   <Button
-                    className={cn(
-                      "flex-1",
-                      isOffering ? "bg-green-600 hover:bg-green-700" : "bg-orange-600 hover:bg-orange-700"
-                    )}
+                    className="flex-1 bg-primary hover:bg-york-red-dark text-white"
                   >
                     <Send className="w-4 h-4 mr-2" />
                     Respond
@@ -400,7 +359,7 @@ export default function GigDetailPage() {
                 </DialogTrigger>
                 <DialogContent>
                   <DialogHeader>
-                    <DialogTitle>Respond to Gig</DialogTitle>
+                    <DialogTitle>Respond to this gig</DialogTitle>
                   </DialogHeader>
                   <div className="space-y-4">
                     <div>
@@ -411,7 +370,7 @@ export default function GigDetailPage() {
                         onChange={(e) => setResponseMessage(e.target.value)}
                         maxLength={500}
                         rows={4}
-                        className="bg-white border-gray-100"
+                        className="bg-white border-gray-200"
                       />
                     </div>
                     {gig.price_type === "negotiable" && (
@@ -426,7 +385,7 @@ export default function GigDetailPage() {
                             onChange={(e) => setProposedPrice(e.target.value)}
                             min="0"
                             step="0.01"
-                            className="pl-8 bg-white border-gray-100"
+                            className="pl-8 bg-white border-gray-200"
                           />
                         </div>
                       </div>
@@ -434,21 +393,21 @@ export default function GigDetailPage() {
                     <Button
                       onClick={handleRespond}
                       disabled={respondMutation.isPending}
-                      className="w-full bg-green-600 hover:bg-green-700"
+                      className="w-full bg-primary hover:bg-york-red-dark text-white"
                     >
                       {respondMutation.isPending ? (
                         <Loader2 className="w-4 h-4 animate-spin mr-2" />
                       ) : (
                         <Send className="w-4 h-4 mr-2" />
                       )}
-                      Send Response
+                      Send response
                     </Button>
                   </div>
                 </DialogContent>
               </Dialog>
             ) : (
               <Badge variant="secondary" className="flex-1 justify-center py-2">
-                Response Sent
+                Response sent
               </Badge>
             )}
             <Button variant="outline" onClick={handleMessagePoster}>
@@ -460,7 +419,7 @@ export default function GigDetailPage() {
       </motion.div>
 
       {/* Poster Card */}
-      <div className="p-4 rounded-xl bg-white border border-gray-100 shadow-sm mb-6">
+      <div className="p-4 rounded-xl bg-white border border-gray-200 mb-6">
         <p className="text-xs text-gray-400 mb-3">Posted by</p>
         <Link href={`/profile/${gig.poster_id}`} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
           <Avatar className="w-12 h-12">
@@ -474,13 +433,13 @@ export default function GigDetailPage() {
             <div className="flex items-center gap-3 text-sm text-gray-500">
               {gig.poster.gig_rating_avg > 0 && (
                 <span className="flex items-center gap-1">
-                  <Star className="w-3 h-3 fill-yellow-500 text-yellow-500" />
+                  <Star className="w-3 h-3 fill-foreground text-foreground" />
                   {gig.poster.gig_rating_avg.toFixed(1)}
                 </span>
               )}
               {gig.poster.gigs_completed > 0 && (
                 <span className="flex items-center gap-1">
-                  <CheckCircle className="w-3 h-3 text-green-500" />
+                  <CheckCircle className="w-3 h-3 text-primary" />
                   {gig.poster.gigs_completed} completed
                 </span>
               )}
@@ -496,14 +455,7 @@ export default function GigDetailPage() {
           {responses.map((response) => (
             <div
               key={response.id}
-              className={cn(
-                "p-4 rounded-xl bg-white border border-gray-100 shadow-sm",
-                response.status === "pending"
-                  ? "border-yellow-500/20"
-                  : response.status === "accepted"
-                  ? "border-green-500/20"
-                  : "border-zinc-500/20"
-              )}
+              className="p-4 rounded-xl bg-white border border-gray-200 border-gray-200"
             >
               <div className="flex items-start justify-between mb-3">
                 <Link href={`/profile/${response.responder_id}`} className="flex items-center gap-2">
@@ -520,12 +472,7 @@ export default function GigDetailPage() {
                 </Link>
                 <Badge
                   variant="secondary"
-                  className={cn(
-                    "text-xs",
-                    response.status === "pending" && "bg-yellow-500/20 text-yellow-800",
-                    response.status === "accepted" && "bg-green-500/20 text-green-700",
-                    response.status === "rejected" && "bg-red-500/20 text-red-700"
-                  )}
+                  className="text-xs capitalize"
                 >
                   {response.status}
                 </Badge>
@@ -536,7 +483,7 @@ export default function GigDetailPage() {
               )}
 
               {response.proposed_price && (
-                <p className="text-sm text-green-700 mb-3">
+                <p className="text-sm text-primary mb-3">
                   Proposed: ${response.proposed_price}
                 </p>
               )}
@@ -547,7 +494,7 @@ export default function GigDetailPage() {
                     size="sm"
                     onClick={() => handleAccept(response.id)}
                     disabled={acceptMutation.isPending}
-                    className="bg-green-600 hover:bg-green-700"
+                    className="bg-primary hover:bg-york-red-dark text-white"
                   >
                     {acceptMutation.isPending ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -581,4 +528,20 @@ export default function GigDetailPage() {
       )}
     </div>
   );
+}
+
+// The sign-in check lives in its own component so the page's hooks always run in the same order.
+export default function GigDetailPage() {
+  const { isAuthenticated } = useAuthStore();
+
+  if (!isAuthenticated) {
+    return (
+      <SignInPrompt
+        title="Quick Gigs"
+        description="Sign in to see this gig and get in touch."
+      />
+    );
+  }
+
+  return <GigDetailContent />;
 }

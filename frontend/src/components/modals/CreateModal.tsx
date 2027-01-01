@@ -38,7 +38,7 @@ const vaultCategories = [
   { value: "social", label: "Social" },
   { value: "housing", label: "Housing" },
   { value: "safety", label: "Safety" },
-  { value: "mental_health", label: "Mental Health" },
+  { value: "mental_health", label: "Mental health" },
   { value: "general", label: "General" },
 ];
 
@@ -54,7 +54,7 @@ const marketplaceCategories = [
 
 const conditions = [
   { value: "new", label: "New" },
-  { value: "like_new", label: "Like New" },
+  { value: "like_new", label: "Like new" },
   { value: "good", label: "Good" },
   { value: "fair", label: "Fair" },
   { value: "poor", label: "Poor" },
@@ -248,7 +248,7 @@ const handleVaultImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) =>
       case "vault":
         return <Shield className="w-5 h-5 text-primary" />;
       case "marketplace":
-        return <ShoppingBag className="w-5 h-5 text-red-700" />;
+        return <ShoppingBag className="w-5 h-5 text-destructive" />;
       default:
         return null;
     }
@@ -259,7 +259,7 @@ const handleVaultImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) =>
       case "vault":
         return "New Vault Post";
       case "marketplace":
-        return "New Listing";
+        return "New listing";
       default:
         return "";
     }
@@ -291,7 +291,7 @@ const handleVaultImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) =>
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
-              className={createModalType === "marketplace" ? "focus-visible:ring-red-500 focus-visible:border-red-500" : ""}
+              className={""}
             />
           </div>
 
@@ -309,7 +309,7 @@ const handleVaultImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) =>
               }
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              className={createModalType === "marketplace" ? "min-h-[120px] focus-visible:ring-red-500 focus-visible:border-red-500" : "min-h-[120px]"}
+              className={createModalType === "marketplace" ? "min-h-[120px]" : "min-h-[120px]"}
               required
             />
           </div>
@@ -318,7 +318,7 @@ const handleVaultImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) =>
           <div className="space-y-2">
             <Label>Category</Label>
             <Select value={category} onValueChange={setCategory} required>
-              <SelectTrigger className={createModalType === "marketplace" ? "focus:ring-red-500" : ""}>
+              <SelectTrigger className={""}>
                 <SelectValue placeholder="Select..." />
               </SelectTrigger>
               <SelectContent>
@@ -338,7 +338,7 @@ const handleVaultImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) =>
                 <Label>Photos (up to 10)</Label>
                 <div className="flex flex-wrap gap-2">
                   {vaultImages.map((url, index) => (
-                    <div key={index} className="relative w-20 h-20 rounded-lg overflow-hidden border border-gray-100">
+                    <div key={index} className="relative w-20 h-20 rounded-lg overflow-hidden border border-gray-200">
                       <img src={url} alt={`Image ${index + 1}`} className="w-full h-full object-cover" />
                       {/* Order badge */}
                       <div className="absolute bottom-1 left-1 w-5 h-5 rounded-full bg-black/70 flex items-center justify-center">
@@ -347,7 +347,7 @@ const handleVaultImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) =>
                       <button
                         type="button"
                         onClick={() => setVaultImages((prev) => prev.filter((_, i) => i !== index))}
-                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 flex items-center justify-center hover:bg-red-600 transition-colors"
+                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 flex items-center justify-center hover:bg-primary transition-colors"
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -407,13 +407,13 @@ const handleVaultImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) =>
                     value={price}
                     onChange={(e) => setPrice(e.target.value)}
                     required
-                    className="focus-visible:ring-red-500 focus-visible:border-red-500"
+                    className=""
                   />
                 </div>
                 <div className="space-y-2">
                   <Label>Condition</Label>
                   <Select value={condition} onValueChange={setCondition} required>
-                    <SelectTrigger className="focus:ring-red-500 focus:border-red-500">
+                    <SelectTrigger className="">
                       <SelectValue placeholder="Select..." />
                     </SelectTrigger>
                     <SelectContent>
@@ -434,7 +434,7 @@ const handleVaultImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) =>
                   {images.map((url, index) => (
                     <div
                       key={index}
-                      className="relative w-20 h-20 rounded-lg overflow-hidden border border-gray-100"
+                      className="relative w-20 h-20 rounded-lg overflow-hidden border border-gray-200"
                     >
                       <img
                         src={url}
@@ -444,7 +444,7 @@ const handleVaultImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) =>
                       <button
                         type="button"
                         onClick={() => removeImage(index)}
-                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 flex items-center justify-center hover:bg-red-600 transition-colors"
+                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 flex items-center justify-center hover:bg-primary transition-colors"
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -452,7 +452,7 @@ const handleVaultImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) =>
                   ))}
                   {images.length < 5 && (
                     <label
-                      className={`w-20 h-20 rounded-lg border-2 border-dashed border-gray-200 hover:border-red-500/50 transition-colors flex flex-col items-center justify-center gap-1 text-gray-400 hover:text-red-700 ${isUploadingImage ? "pointer-events-none" : "cursor-pointer"}`}
+                      className={`w-20 h-20 rounded-lg border-2 border-dashed border-gray-200 hover:border-primary/50 transition-colors flex flex-col items-center justify-center gap-1 text-gray-400 hover:text-destructive ${isUploadingImage ? "pointer-events-none" : "cursor-pointer"}`}
                     >
                       {isUploadingImage ? (
                         <Loader2 className="w-5 h-5 animate-spin" />
@@ -484,7 +484,7 @@ const handleVaultImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) =>
             </Button>
             <Button
               type="submit"
-              className={createModalType === "marketplace" ? "bg-red-600 hover:bg-red-700" : "bg-primary hover:bg-york-red-dark"}
+              className={createModalType === "marketplace" ? "bg-primary hover:bg-york-red-dark text-white" : "bg-primary hover:bg-york-red-dark"}
               disabled={isLoading}
             >
               {isLoading ? (
