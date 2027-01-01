@@ -1,0 +1,19 @@
+{
+  "name": "yorkpulse-campus-game",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5310",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.0.0",
+    "@fontsource-variable/geist": "^5.0.0",
+    "@fontsource-variable/jost": "^5.0.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  }
+}

@@ -199,9 +199,9 @@ export default function SetupProfilePage() {
               className={cn(
                 "w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors",
                 step === s || (step === "verifying" && s === "upload")
-                  ? "bg-purple-500 text-white"
+                  ? "bg-primary text-white"
                   : step === "success" || (s === "name" && step !== "name")
-                  ? "bg-green-500 text-white"
+                  ? "bg-foreground text-white"
                   : "bg-gray-100 text-gray-400"
               )}
             >
@@ -216,7 +216,7 @@ export default function SetupProfilePage() {
                 className={cn(
                   "w-8 h-0.5 transition-colors",
                   (s === "name" && step !== "name") || step === "success"
-                    ? "bg-green-500"
+                    ? "bg-foreground"
                     : "bg-gray-100"
                 )}
               />
@@ -238,7 +238,7 @@ export default function SetupProfilePage() {
               <div className="w-16 h-16 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
                 <User className="w-8 h-8 text-primary" />
               </div>
-              <h1 className="text-2xl font-bold">What is your name?</h1>
+              <h1 className="text-3xl leading-tight font-bold">What is your name?</h1>
               <p className="text-gray-500">
                 Enter your full name as it appears on your student ID
               </p>
@@ -246,7 +246,7 @@ export default function SetupProfilePage() {
 
             <form onSubmit={handleNameSubmit} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="name">Full Name</Label>
+                <Label htmlFor="name">Full name</Label>
                 <Input
                   id="name"
                   placeholder="John Smith"
@@ -275,10 +275,10 @@ export default function SetupProfilePage() {
               </Button>
             </form>
 
-            <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
+            <div className="p-3 rounded-lg bg-gray-100 border border-gray-200">
               <div className="flex gap-2">
-                <AlertCircle className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
-                <p className="text-xs text-amber-200/80">
+                <AlertCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
+                <p className="text-xs text-primary">
                   Your name will be permanently visible to other users and cannot be changed after verification.
                 </p>
               </div>
@@ -298,7 +298,7 @@ export default function SetupProfilePage() {
               <div className="w-16 h-16 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
                 <Camera className="w-8 h-8 text-primary" />
               </div>
-              <h1 className="text-2xl font-bold">Verify your identity</h1>
+              <h1 className="text-3xl leading-tight font-bold">Verify your identity</h1>
               <p className="text-gray-500">
                 Upload a photo of your York student ID to verify your name
               </p>
@@ -367,7 +367,7 @@ export default function SetupProfilePage() {
               <Loader2 className="w-8 h-8 text-primary animate-spin" />
             </div>
             <div className="space-y-2">
-              <h1 className="text-2xl font-bold">Verifying your ID...</h1>
+              <h1 className="text-3xl leading-tight font-bold">Verifying your ID...</h1>
               <p className="text-gray-500">
                 Our AI is checking your student ID. This usually takes a few seconds.
               </p>
@@ -382,11 +382,11 @@ export default function SetupProfilePage() {
             animate={{ opacity: 1, scale: 1 }}
             className="space-y-6 text-center"
           >
-            <div className="w-16 h-16 mx-auto rounded-full bg-green-500/20 flex items-center justify-center">
-              <CheckCircle className="w-8 h-8 text-green-700" />
+            <div className="w-16 h-16 mx-auto rounded-full bg-gray-100 flex items-center justify-center">
+              <CheckCircle className="w-8 h-8 text-primary" />
             </div>
             <div className="space-y-2">
-              <h1 className="text-2xl font-bold">Name Verified!</h1>
+              <h1 className="text-3xl leading-tight font-bold">Name Verified!</h1>
               <p className="text-gray-500">
                 Great, <span className="text-gray-900 font-medium">{name}</span>! Just one more step...
               </p>
@@ -402,11 +402,11 @@ export default function SetupProfilePage() {
             animate={{ opacity: 1, scale: 1 }}
             className="space-y-6 text-center"
           >
-            <div className="w-16 h-16 mx-auto rounded-full bg-blue-500/20 flex items-center justify-center">
-              <AlertCircle className="w-8 h-8 text-blue-700" />
+            <div className="w-16 h-16 mx-auto rounded-full bg-gray-100 flex items-center justify-center">
+              <AlertCircle className="w-8 h-8 text-primary" />
             </div>
             <div className="space-y-2">
-              <h1 className="text-2xl font-bold">Stay in the loop</h1>
+              <h1 className="text-3xl leading-tight font-bold">Stay in the loop</h1>
               <p className="text-gray-500">
                 Get notified when someone messages you, even when the app is closed.
               </p>
@@ -419,7 +419,7 @@ export default function SetupProfilePage() {
                 }}
                 className="bg-primary hover:bg-york-red-dark"
               >
-                Enable Notifications
+                Turn on notifications
               </Button>
               <Button
                 variant="outline"
@@ -442,7 +442,7 @@ export default function SetupProfilePage() {
               <div className="w-16 h-16 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
                 <Shield className="w-8 h-8 text-primary" />
               </div>
-              <h1 className="text-2xl font-bold">Your activity, your choice</h1>
+              <h1 className="text-3xl leading-tight font-bold">Your activity, your choice</h1>
               <p className="text-gray-500 text-sm max-w-sm mx-auto">
                 YorkPulse uses basic security measures (like rate-limiting) on every account by
                 default. The two options below are entirely optional and off unless you turn
@@ -451,7 +451,7 @@ export default function SetupProfilePage() {
             </div>
 
             <div className="space-y-3">
-              <label className="flex items-start gap-3 p-4 rounded-xl border border-gray-100 bg-white shadow-sm cursor-pointer">
+              <label className="flex items-start gap-3 p-4 rounded-xl border border-gray-200 bg-white shadow-sm cursor-pointer">
                 <Checkbox
                   checked={productAnalyticsChecked}
                   onCheckedChange={(checked) => setProductAnalyticsChecked(checked === true)}
@@ -466,7 +466,7 @@ export default function SetupProfilePage() {
                 </div>
               </label>
 
-              <label className="flex items-start gap-3 p-4 rounded-xl border border-gray-100 bg-white shadow-sm cursor-pointer">
+              <label className="flex items-start gap-3 p-4 rounded-xl border border-gray-200 bg-white shadow-sm cursor-pointer">
                 <Checkbox
                   checked={sessionReplayChecked}
                   onCheckedChange={(checked) => setSessionReplayChecked(checked === true)}

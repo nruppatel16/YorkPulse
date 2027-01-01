@@ -174,7 +174,7 @@ export default function PublicProfilePage() {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto px-4 py-6 max-w-2xl">
+      <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 md:py-10">
         <div className="flex items-center gap-4 mb-6">
           <Skeleton className="w-24 h-24 rounded-full" />
           <div>
@@ -197,14 +197,14 @@ export default function PublicProfilePage() {
         <p className="text-gray-400 mb-6">This profile doesn't exist or has been removed</p>
         <Button variant="outline" onClick={() => router.back()}>
           <ArrowLeft className="w-4 h-4 mr-2" />
-          Go Back
+          Go back
         </Button>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto px-4 py-6 max-w-2xl">
+    <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 md:py-10">
       {/* Back Button */}
       <Button
         variant="ghost"
@@ -220,13 +220,13 @@ export default function PublicProfilePage() {
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="p-6 rounded-xl bg-white border border-gray-100 shadow-sm"
+        className="p-6 rounded-xl bg-white border border-gray-200"
       >
         <div className="flex items-start gap-4">
           <div className="relative shrink-0">
             <Avatar className="w-20 h-20">
               <AvatarImage src={profile.avatar_url || undefined} />
-              <AvatarFallback className="text-2xl bg-red-50 text-primary">
+              <AvatarFallback className="text-2xl bg-gray-100 text-gray-700">
                 {profile.name
                   ?.split(" ")
                   .map((n) => n[0])
@@ -239,9 +239,9 @@ export default function PublicProfilePage() {
 
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-1 flex-wrap">
-              <h1 className="text-xl font-bold">{profile.name}</h1>
+              <h1 className="text-3xl leading-tight font-bold">{profile.name}</h1>
               {profile.name_verified && (
-                <Badge variant="secondary" className="bg-green-500/20 text-green-700">
+                <Badge variant="secondary" className="bg-gray-100 text-gray-700">
                   <Shield className="w-3 h-3 mr-1" />
                   Verified
                 </Badge>
@@ -300,20 +300,20 @@ export default function PublicProfilePage() {
             ) : (
               <MessageCircle className="w-4 h-4 mr-2" />
             )}
-            Send Message
+            Send message
           </Button>
 
           {/* Report Button */}
           {isAuthenticated && (
             <Dialog open={showReportDialog} onOpenChange={setShowReportDialog}>
               <DialogTrigger asChild>
-                <Button variant="ghost" size="icon" className="text-gray-400 hover:text-red-700 hover:bg-red-500/10">
+                <Button variant="ghost" size="icon" className="text-gray-400 hover:text-destructive hover:bg-gray-100">
                   <Flag className="w-4 h-4" />
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-md">
                 <DialogHeader>
-                  <DialogTitle>Report User</DialogTitle>
+                  <DialogTitle>Report user</DialogTitle>
                   <DialogDescription>
                     Help keep our community safe by reporting inappropriate behavior.
                   </DialogDescription>
@@ -357,14 +357,14 @@ export default function PublicProfilePage() {
                   <Button
                     onClick={handleSubmitReport}
                     disabled={isSubmittingReport || !reportReason || reportExplanation.length < 10}
-                    className="bg-red-600 hover:bg-red-700"
+                    className="bg-primary hover:bg-york-red-dark text-white"
                   >
                     {isSubmittingReport ? (
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                     ) : (
                       <Flag className="w-4 h-4 mr-2" />
                     )}
-                    Submit Report
+                    Send report
                   </Button>
                 </DialogFooter>
               </DialogContent>

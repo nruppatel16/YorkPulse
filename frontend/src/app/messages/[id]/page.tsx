@@ -19,6 +19,7 @@ import {
   Reply,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SignInPrompt } from "@/components/page";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -43,46 +44,15 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { api } from "@/services/api";
 
-export default function ConversationPage() {
+function ConversationContent() {
   const params = useParams();
   const router = useRouter();
   const conversationId = params.id as string;
   const { data: user } = useUser();
-  const { isAuthenticated } = useAuthStore();
   const { toast } = useToast();
 
   const [message, setMessage] = useState("");
 
-  // Auth guard
-  if (!isAuthenticated) {
-    return (
-      <div className="container mx-auto px-4 py-6 max-w-2xl">
-        <div className="flex items-center gap-3 mb-8">
-          <div className="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center">
-            <Send className="w-5 h-5 text-blue-700" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold">Messages</h1>
-            <p className="text-sm text-gray-400">Your conversations</p>
-          </div>
-        </div>
-        <div className="flex flex-col items-center justify-center py-16 text-center">
-          <div className="w-20 h-20 rounded-full bg-blue-500/10 flex items-center justify-center mb-6">
-            <Send className="w-10 h-10 text-blue-700" />
-          </div>
-          <h2 className="text-xl font-semibold mb-2">Sign in to view messages</h2>
-          <p className="text-gray-400 mb-6 max-w-md">
-            Chat with verified York University students.
-          </p>
-          <Link href="/auth/login">
-            <Button className="bg-blue-600 hover:bg-blue-700">
-              Sign In to Continue
-            </Button>
-          </Link>
-        </div>
-      </div>
-    );
-  }
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -384,7 +354,7 @@ export default function ConversationPage() {
             <p className="font-medium truncate">{otherUser?.name || "Unknown"}</p>
           </Link>
           {isPending && !isInitiator && (
-            <p className="text-xs text-yellow-800 flex items-center gap-1">
+            <p className="text-xs text-primary flex items-center gap-1">
               <Clock className="w-3 h-3" />
               Wants to message you
             </p>
@@ -402,11 +372,11 @@ export default function ConversationPage() {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="bg-white border-gray-200">
             <DropdownMenuItem asChild className="hover:bg-gray-100">
-              <Link href={`/profile/${otherUser?.id}`}>View Profile</Link>
+              <Link href={`/profile/${otherUser?.id}`}>View profile</Link>
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={handleBlock} className="text-red-700 hover:bg-red-500/10">
+            <DropdownMenuItem onClick={handleBlock} className="text-destructive hover:bg-gray-100">
               <Ban className="w-4 h-4 mr-2" />
-              Block User
+              Block user
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -607,7 +577,7 @@ export default function ConversationPage() {
                             isOwn ? "yourself" : (otherUser?.name || "Unknown"),
                             msg.content
                           )}
-                          className="absolute -top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-full bg-white/90 hover:bg-white shadow-sm border border-gray-100"
+                          className="absolute -top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-full bg-white/90 hover:bg-white shadow-sm border border-gray-200"
                           title="Reply"
                         >
                           <Reply className="w-3 h-3 text-gray-700" />
@@ -628,17 +598,17 @@ export default function ConversationPage() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="p-4 border-t border-yellow-500/20 bg-gradient-to-r from-yellow-500/10 to-orange-500/10 backdrop-blur-sm"
+          className="p-4 border-t border-gray-200 bg-gray-50"
         >
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-8 h-8 rounded-full bg-yellow-500/20 flex items-center justify-center">
-              <AlertCircle className="w-4 h-4 text-yellow-800" />
+            <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
+              <AlertCircle className="w-4 h-4 text-primary" />
             </div>
             <div>
-              <p className="text-sm font-medium text-yellow-900">
-                Message Request
+              <p className="text-sm font-medium text-primary">
+                Message request
               </p>
-              <p className="text-xs text-yellow-700/80">
+              <p className="text-xs text-primary">
                 {otherUser?.name} wants to message you
               </p>
             </div>
@@ -646,7 +616,7 @@ export default function ConversationPage() {
           <div className="flex gap-2">
             <Button
               onClick={handleAccept}
-              className="flex-1 bg-green-600 hover:bg-green-500 text-white border-0"
+              className="flex-1 bg-primary hover:bg-york-red-dark text-white border-0"
               disabled={acceptMutation.isPending}
             >
               {acceptMutation.isPending ? (
@@ -689,10 +659,10 @@ export default function ConversationPage() {
 
       {/* Blocked Message */}
       {isBlocked && (
-        <div className="p-4 border-t border-red-500/20 bg-red-500/10">
+        <div className="p-4 border-t border-gray-200 bg-gray-100">
           <div className="flex items-center justify-center gap-2">
-            <Ban className="w-4 h-4 text-red-700" />
-            <p className="text-sm text-red-700">
+            <Ban className="w-4 h-4 text-destructive" />
+            <p className="text-sm text-destructive">
               This conversation has been blocked
             </p>
           </div>
@@ -728,7 +698,7 @@ export default function ConversationPage() {
           {/* Image Preview */}
           {imagePreview && (
             <div className="mb-2 relative inline-block">
-              <div className="relative rounded-lg overflow-hidden border border-gray-100 bg-white">
+              <div className="relative rounded-lg overflow-hidden border border-gray-200 bg-white">
                 <img
                   src={imagePreview}
                   alt="Preview"
@@ -783,7 +753,7 @@ export default function ConversationPage() {
                 onKeyDown={handleKeyDown}
                 onPaste={handlePaste}
                 rows={1}
-                className="w-full resize-none rounded-2xl bg-gray-100 border border-gray-100 px-4 py-3 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-transparent transition-all"
+                className="w-full resize-none rounded-2xl bg-gray-100 border border-gray-200 px-4 py-3 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-transparent transition-all"
                 disabled={isUploading || sendMessageMutation.isPending}
                 style={{ maxHeight: "120px" }}
               />
@@ -794,7 +764,7 @@ export default function ConversationPage() {
               className={cn(
                 "h-11 w-11 rounded-xl transition-all duration-200",
                 (message.trim() || imageFile)
-                  ? "bg-primary hover:bg-york-red-dark text-primary-foreground shadow-lg shadow-red-300/40"
+                  ? "bg-primary hover:bg-york-red-dark text-primary-foreground shadow-md"
                   : "bg-gray-100 text-gray-400"
               )}
               disabled={(!message.trim() && !imageFile) || isUploading || sendMessageMutation.isPending}
@@ -810,4 +780,20 @@ export default function ConversationPage() {
       )}
     </div>
   );
+}
+
+// The sign-in check lives in its own component so the page's hooks always run in the same order.
+export default function ConversationPage() {
+  const { isAuthenticated } = useAuthStore();
+
+  if (!isAuthenticated) {
+    return (
+      <SignInPrompt
+        title="Messages"
+        description="Sign in to read this conversation."
+      />
+    );
+  }
+
+  return <ConversationContent />;
 }

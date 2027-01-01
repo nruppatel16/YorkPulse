@@ -18,6 +18,7 @@ import {
   Calendar,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SignInPrompt } from "@/components/page";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -37,43 +38,16 @@ import type { GigType, GigCategory, GigPriceType, GigLocation } from "@/types";
 const categoryConfig: Record<GigCategory, { label: string; icon: typeof GraduationCap }> = {
   academic: { label: "Academic", icon: GraduationCap },
   moving: { label: "Moving", icon: Package },
-  tech_help: { label: "Tech Help", icon: Monitor },
+  tech_help: { label: "Tech help", icon: Monitor },
   errands: { label: "Errands", icon: ShoppingBag },
   creative: { label: "Creative", icon: Palette },
   other: { label: "Other", icon: MoreHorizontal },
 };
 
-export default function CreateGigPage() {
+function CreateGigContent() {
   const router = useRouter();
   const { toast } = useToast();
-  const { isAuthenticated } = useAuthStore();
   const createMutation = useCreateGig();
-
-  // Auth guard - redirect to login if not authenticated
-  if (!isAuthenticated) {
-    return (
-      <div className="container mx-auto px-4 py-6 max-w-2xl">
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold">Post a Gig</h1>
-          <p className="text-gray-500 text-sm">Offer your services or request help</p>
-        </div>
-        <div className="flex flex-col items-center justify-center py-16 text-center">
-          <div className="w-20 h-20 rounded-full bg-yellow-500/10 flex items-center justify-center mb-6">
-            <GraduationCap className="w-10 h-10 text-yellow-800" />
-          </div>
-          <h2 className="text-xl font-semibold mb-2">Sign in to post a gig</h2>
-          <p className="text-gray-400 mb-6 max-w-md">
-            You need to be signed in to create a gig posting.
-          </p>
-          <Link href="/auth/login">
-            <Button className="bg-yellow-500 hover:bg-yellow-600 text-black">
-              Sign In to Continue
-            </Button>
-          </Link>
-        </div>
-      </div>
-    );
-  }
 
   const [gigType, setGigType] = useState<GigType>("offering");
   const [category, setCategory] = useState<GigCategory>("academic");
@@ -128,7 +102,7 @@ export default function CreateGigPage() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-6 max-w-2xl">
+    <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 md:py-10">
       {/* Back Button */}
       <Button variant="ghost" size="sm" asChild className="mb-4">
         <Link href="/gigs">
@@ -140,9 +114,9 @@ export default function CreateGigPage() {
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="p-6 rounded-xl bg-white border border-gray-100 shadow-sm"
+        className="p-6 rounded-xl bg-white border border-gray-200"
       >
-        <h1 className="text-2xl font-bold mb-6">Post a Gig</h1>
+        <h1 className="text-3xl leading-tight font-bold mb-6">Post a gig</h1>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Gig Type */}
@@ -155,10 +129,10 @@ export default function CreateGigPage() {
                 onClick={() => setGigType("offering")}
                 className={cn(
                   "flex-1",
-                  gigType === "offering" && "bg-green-600 hover:bg-green-700"
+                  gigType === "offering" && "bg-primary hover:bg-york-red-dark text-white"
                 )}
               >
-                I&apos;m Offering
+                I&apos;m offering
               </Button>
               <Button
                 type="button"
@@ -166,10 +140,10 @@ export default function CreateGigPage() {
                 onClick={() => setGigType("need_help")}
                 className={cn(
                   "flex-1",
-                  gigType === "need_help" && "bg-orange-600 hover:bg-orange-700"
+                  gigType === "need_help" && "bg-primary hover:bg-york-red-dark text-white"
                 )}
               >
-                I Need Help
+                I need help
               </Button>
             </div>
             <p className="text-xs text-gray-400">
@@ -191,7 +165,7 @@ export default function CreateGigPage() {
                   onClick={() => setCategory(key as GigCategory)}
                   className={cn(
                     "flex flex-col h-auto py-3",
-                    category === key && "bg-yellow-500 hover:bg-yellow-600 text-black"
+                    category === key && "bg-primary hover:bg-york-red-dark text-white"
                   )}
                 >
                   <config.icon className="w-5 h-5 mb-1" />
@@ -210,7 +184,7 @@ export default function CreateGigPage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               maxLength={100}
-              className="bg-white border-gray-100 focus-visible:ring-yellow-500 focus-visible:border-yellow-500"
+              className="bg-white border-gray-200"
             />
             <p className="text-xs text-gray-400">{title.length}/100</p>
           </div>
@@ -225,7 +199,7 @@ export default function CreateGigPage() {
               onChange={(e) => setDescription(e.target.value)}
               maxLength={1000}
               rows={4}
-              className="bg-white border-gray-100 resize-none focus-visible:ring-yellow-500 focus-visible:border-yellow-500"
+              className="bg-white border-gray-200 resize-none"
             />
             <p className="text-xs text-gray-400">{description.length}/1000</p>
           </div>
@@ -239,7 +213,7 @@ export default function CreateGigPage() {
                 size="sm"
                 variant={priceType === "fixed" ? "default" : "outline"}
                 onClick={() => setPriceType("fixed")}
-                className={priceType === "fixed" ? "bg-yellow-500 hover:bg-yellow-600 text-black" : ""}
+                className={priceType === "fixed" ? "bg-primary hover:bg-york-red-dark text-white" : ""}
               >
                 Fixed
               </Button>
@@ -248,7 +222,7 @@ export default function CreateGigPage() {
                 size="sm"
                 variant={priceType === "hourly" ? "default" : "outline"}
                 onClick={() => setPriceType("hourly")}
-                className={priceType === "hourly" ? "bg-yellow-500 hover:bg-yellow-600 text-black" : ""}
+                className={priceType === "hourly" ? "bg-primary hover:bg-york-red-dark text-white" : ""}
               >
                 Hourly
               </Button>
@@ -257,7 +231,7 @@ export default function CreateGigPage() {
                 size="sm"
                 variant={priceType === "negotiable" ? "default" : "outline"}
                 onClick={() => setPriceType("negotiable")}
-                className={priceType === "negotiable" ? "bg-yellow-500 hover:bg-yellow-600 text-black" : ""}
+                className={priceType === "negotiable" ? "bg-primary hover:bg-york-red-dark text-white" : ""}
               >
                 Negotiable
               </Button>
@@ -273,7 +247,7 @@ export default function CreateGigPage() {
                     onChange={(e) => setPriceMin(e.target.value)}
                     min="0"
                     step="0.01"
-                    className="pl-8 bg-white border-gray-100 focus-visible:ring-yellow-500 focus-visible:border-yellow-500"
+                    className="pl-8 bg-white border-gray-200"
                   />
                 </div>
                 <div className="relative flex-1">
@@ -285,7 +259,7 @@ export default function CreateGigPage() {
                     onChange={(e) => setPriceMax(e.target.value)}
                     min="0"
                     step="0.01"
-                    className="pl-8 bg-white border-gray-100 focus-visible:ring-yellow-500 focus-visible:border-yellow-500"
+                    className="pl-8 bg-white border-gray-200"
                   />
                 </div>
               </div>
@@ -305,10 +279,10 @@ export default function CreateGigPage() {
                     ? prev.filter(l => l !== "on_campus")
                     : [...prev, "on_campus"]
                 )}
-                className={locations.includes("on_campus") ? "bg-yellow-500 hover:bg-yellow-600 text-black" : ""}
+                className={locations.includes("on_campus") ? "bg-primary hover:bg-york-red-dark text-white" : ""}
               >
                 <MapPin className="w-4 h-4 mr-1" />
-                On Campus
+                On campus
               </Button>
               <Button
                 type="button"
@@ -319,9 +293,9 @@ export default function CreateGigPage() {
                     ? prev.filter(l => l !== "off_campus")
                     : [...prev, "off_campus"]
                 )}
-                className={locations.includes("off_campus") ? "bg-yellow-500 hover:bg-yellow-600 text-black" : ""}
+                className={locations.includes("off_campus") ? "bg-primary hover:bg-york-red-dark text-white" : ""}
               >
-                Off Campus
+                Off campus
               </Button>
               <Button
                 type="button"
@@ -332,7 +306,7 @@ export default function CreateGigPage() {
                     ? prev.filter(l => l !== "online")
                     : [...prev, "online"]
                 )}
-                className={locations.includes("online") ? "bg-yellow-500 hover:bg-yellow-600 text-black" : ""}
+                className={locations.includes("online") ? "bg-primary hover:bg-york-red-dark text-white" : ""}
               >
                 Online
               </Button>
@@ -342,7 +316,7 @@ export default function CreateGigPage() {
               value={locationDetails}
               onChange={(e) => setLocationDetails(e.target.value)}
               maxLength={200}
-              className="bg-white border-gray-100 focus-visible:ring-yellow-500 focus-visible:border-yellow-500"
+              className="bg-white border-gray-200"
             />
           </div>
 
@@ -357,7 +331,7 @@ export default function CreateGigPage() {
                   type="datetime-local"
                   value={deadline}
                   onChange={(e) => setDeadline(e.target.value)}
-                  className="pl-10 bg-white border-gray-100 focus-visible:ring-yellow-500 focus-visible:border-yellow-500"
+                  className="pl-10 bg-white border-gray-200"
                 />
               </div>
             </div>
@@ -366,21 +340,32 @@ export default function CreateGigPage() {
           {/* Submit */}
           <Button
             type="submit"
-            className={cn(
-              "w-full",
-              gigType === "offering"
-                ? "bg-green-600 hover:bg-green-700"
-                : "bg-orange-600 hover:bg-orange-700"
-            )}
+            className="w-full bg-primary hover:bg-york-red-dark text-white"
             disabled={createMutation.isPending}
           >
             {createMutation.isPending ? (
               <Loader2 className="w-4 h-4 animate-spin mr-2" />
             ) : null}
-            Post Gig
+            Post gig
           </Button>
         </form>
       </motion.div>
     </div>
   );
+}
+
+// The sign-in check lives in its own component so the page's hooks always run in the same order.
+export default function CreateGigPage() {
+  const { isAuthenticated } = useAuthStore();
+
+  if (!isAuthenticated) {
+    return (
+      <SignInPrompt
+        title="Post a gig"
+        description="Hire a York student for an hour, or offer something you're good at."
+      />
+    );
+  }
+
+  return <CreateGigContent />;
 }

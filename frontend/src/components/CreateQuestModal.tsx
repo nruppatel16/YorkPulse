@@ -35,18 +35,18 @@ import { vibeLevelIcons } from "@/lib/questIcons";
 import type { QuestCategory, VibeLevel, PersonaUser } from "@/types";
 
 const categories: { value: QuestCategory; label: string; icon: typeof Dumbbell; color: string }[] = [
-  { value: "gym", label: "Gym", icon: Dumbbell, color: "bg-red-500/20 text-red-700 border-red-500/30" },
-  { value: "food", label: "Food", icon: Utensils, color: "bg-orange-500/20 text-orange-700 border-orange-500/30" },
-  { value: "study", label: "Study", icon: BookOpen, color: "bg-blue-500/20 text-blue-700 border-blue-500/30" },
-  { value: "game", label: "Game", icon: Gamepad2, color: "bg-purple-500/20 text-purple-700 border-purple-500/30" },
-  { value: "commute", label: "Commute", icon: Car, color: "bg-green-500/20 text-green-700 border-green-500/30" },
-  { value: "custom", label: "Custom", icon: Plus, color: "bg-zinc-500/20 text-gray-500 border-zinc-500/30" },
+  { value: "gym", label: "Gym", icon: Dumbbell, color: "bg-gray-100 text-gray-700" },
+  { value: "food", label: "Food", icon: Utensils, color: "bg-gray-100 text-gray-700" },
+  { value: "study", label: "Study", icon: BookOpen, color: "bg-gray-100 text-gray-700" },
+  { value: "game", label: "Game", icon: Gamepad2, color: "bg-gray-100 text-gray-700" },
+  { value: "commute", label: "Commute", icon: Car, color: "bg-gray-100 text-gray-700" },
+  { value: "custom", label: "Custom", icon: Plus, color: "bg-gray-100 text-gray-700" },
 ];
 
 const vibeLevels: { value: VibeLevel; label: string; icon: LucideIcon }[] = [
   { value: "chill", label: "Chill", icon: vibeLevelIcons.chill },
   { value: "intermediate", label: "Intermediate", icon: vibeLevelIcons.intermediate },
-  { value: "high_energy", label: "High Energy", icon: vibeLevelIcons.high_energy },
+  { value: "high_energy", label: "High energy", icon: vibeLevelIcons.high_energy },
   { value: "intense", label: "Intense", icon: vibeLevelIcons.intense },
   { value: "custom", label: "Custom", icon: vibeLevelIcons.custom },
 ];
@@ -254,7 +254,7 @@ export function CreateQuestModal() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={handleClose}
-            className="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 z-[9999] bg-black/50"
           />
 
           {/* Modal */}
@@ -266,8 +266,8 @@ export function CreateQuestModal() {
             className="fixed inset-x-0 bottom-0 z-[10000] max-h-[90vh] overflow-y-auto rounded-t-3xl bg-white border-t border-gray-200 md:inset-auto md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:max-w-lg md:w-full md:rounded-2xl md:border"
           >
             {/* Header */}
-            <div className="sticky top-0 z-[10001] flex items-center justify-between p-4 bg-white backdrop-blur border-b border-gray-200">
-              <h2 className="text-lg font-semibold">Create Side Quest</h2>
+            <div className="sticky top-0 z-[10001] flex items-center justify-between p-4 bg-white border-b border-gray-200">
+              <h2 className="text-lg font-semibold">Start a quest</h2>
               <Button
                 variant="ghost"
                 size="icon"
@@ -283,7 +283,7 @@ export function CreateQuestModal() {
               {/* Admin: display name override */}
               {isAdmin && (
                 <div className="space-y-1.5">
-                  <Label htmlFor="postAsName" className="flex items-center gap-1.5 text-xs text-amber-600 font-medium">
+                  <Label htmlFor="postAsName" className="flex items-center gap-1.5 text-xs text-primary font-medium">
                     <Shield className="w-3 h-3" />
                     Display name (leave blank to post as yourself)
                   </Label>
@@ -293,7 +293,7 @@ export function CreateQuestModal() {
                     value={postAsName}
                     onChange={(e) => setPostAsName(e.target.value)}
                     maxLength={60}
-                    className="border-amber-200 focus-visible:ring-amber-300"
+                    className="border-gray-200"
                   />
                 </div>
               )}
@@ -311,7 +311,7 @@ export function CreateQuestModal() {
                         "flex items-center gap-2 px-3 py-2 rounded-full border transition-all text-sm",
                         category === cat.value
                           ? cat.color
-                          : "bg-white/5 text-gray-500 border-gray-200 hover:bg-white/10"
+                          : "bg-gray-50 text-gray-500 border-gray-200 hover:bg-gray-100"
                       )}
                     >
                       <cat.icon className="w-4 h-4" />
@@ -376,8 +376,8 @@ export function CreateQuestModal() {
                       className={cn(
                         "px-3 py-1.5 rounded-full text-sm border transition-all",
                         selectedTimeOption === option.label
-                          ? "bg-green-500/20 text-green-700 border-green-500/30"
-                          : "bg-white/5 text-gray-500 border-gray-200 hover:bg-white/10"
+                          ? "bg-gray-100 text-gray-700"
+                          : "bg-gray-50 text-gray-500 border-gray-200 hover:bg-gray-100"
                       )}
                     >
                       {option.label}
@@ -393,7 +393,7 @@ export function CreateQuestModal() {
                   >
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <Label htmlFor="startTime" className="text-xs text-gray-400">Start Time</Label>
+                        <Label htmlFor="startTime" className="text-xs text-gray-400">Start time</Label>
                         <Input
                           id="startTime"
                           type="datetime-local"
@@ -430,8 +430,8 @@ export function CreateQuestModal() {
                       className={cn(
                         "px-3 py-2 rounded-full text-sm border transition-all flex items-center gap-1.5",
                         vibeLevel === level.value
-                          ? "bg-green-500/20 text-green-700 border-green-500/30"
-                          : "bg-white/5 text-gray-500 border-gray-200 hover:bg-white/10"
+                          ? "bg-gray-100 text-gray-700"
+                          : "bg-gray-50 text-gray-500 border-gray-200 hover:bg-gray-100"
                       )}
                     >
                       <level.icon className="w-3.5 h-3.5" />
@@ -473,7 +473,7 @@ export function CreateQuestModal() {
                       max={10}
                       value={maxParticipants}
                       onChange={(e) => setMaxParticipants(parseInt(e.target.value))}
-                      className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-green-500"
+                      className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary"
                     />
                     <div className="flex justify-between text-xs text-gray-400">
                       <span>1</span>
@@ -482,7 +482,7 @@ export function CreateQuestModal() {
                     <button
                       type="button"
                       onClick={() => setMaxParticipants(11)}
-                      className="text-xs text-green-700 hover:text-green-800 transition-colors"
+                      className="text-xs text-primary hover:text-primary transition-colors"
                     >
                       Need more than 10?
                     </button>
@@ -510,7 +510,7 @@ export function CreateQuestModal() {
               </div>
 
               {/* Requires Approval */}
-              <div className="flex items-center justify-between p-4 rounded-xl bg-white border border-gray-100 shadow-sm">
+              <div className="flex items-center justify-between p-4 rounded-xl bg-white border border-gray-200">
                 <div>
                   <p className="font-medium text-sm">
                     {requiresApproval ? "Manually approve participants" : "Auto-accept (first-come-first-served)"}
@@ -545,7 +545,7 @@ export function CreateQuestModal() {
               <Button
                 type="submit"
                 disabled={createMutation.isPending || adminCreateMutation.isPending}
-                className="w-full bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white font-semibold py-3"
+                className="w-full bg-primary hover:bg-york-red-dark text-white font-semibold py-3"
               >
                 {(createMutation.isPending || adminCreateMutation.isPending) ? (
                   <>
@@ -553,7 +553,7 @@ export function CreateQuestModal() {
                     Creating...
                   </>
                 ) : (
-                  "Post Quest"
+                  "Post quest"
                 )}
               </Button>
             </form>

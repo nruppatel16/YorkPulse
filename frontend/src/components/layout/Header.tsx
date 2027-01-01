@@ -15,6 +15,7 @@ import {
   Plus,
   GraduationCap,
   Briefcase,
+  Map as MapIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -37,6 +38,7 @@ const navItems = [
   { href: "/gigs", label: "Quick Gigs", icon: Briefcase },
   { href: "/courses", label: "Link Up", icon: GraduationCap },
   { href: "/messages", label: "Messages", icon: MessageCircle },
+  { href: "/campus", label: "Campus 3D", icon: MapIcon },
 ];
 
 export function Header() {
@@ -55,21 +57,21 @@ export function Header() {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-primary shadow-md">
+    <header className="fixed top-0 left-0 right-0 z-50 border-b border-gray-200 bg-white">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2.5" onClick={closeMobileMenu}>
-            <div className="w-8 h-8 rounded-md bg-white flex items-center justify-center">
-              <span className="text-primary font-bold text-sm leading-none">YP</span>
+            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
+              <span className="text-white font-bold text-sm leading-none">YP</span>
             </div>
-            <span className="font-semibold text-lg text-white hidden sm:block tracking-tight">
+            <span className="font-semibold text-lg text-foreground tracking-tight">
               YorkPulse
             </span>
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-0.5">
+          <nav aria-label="Main" className="hidden lg:flex items-center">
             {navItems.map((item) => {
               const isActive = pathname.startsWith(item.href);
               return (
@@ -77,14 +79,12 @@ export function Header() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors",
-                    isActive
-                      ? "bg-white/20 text-white"
-                      : "text-white/80 hover:text-white hover:bg-white/15"
+                    "whitespace-nowrap rounded-md px-3 py-2 text-[15px] font-medium transition-colors",
+                    isActive ? "text-primary" : "text-gray-600 hover:text-foreground hover:bg-gray-100"
                   )}
+                  aria-current={isActive ? "page" : undefined}
                 >
-                  <item.icon className="w-4 h-4" />
-                  <span>{item.label}</span>
+                  {item.label}
                 </Link>
               );
             })}
@@ -99,7 +99,7 @@ export function Header() {
                   <DropdownMenuTrigger asChild>
                     <Button
                       size="sm"
-                      className="hidden sm:flex gap-2 bg-white text-primary hover:bg-white/90 font-semibold shadow-none"
+                      className="hidden sm:flex gap-2 hover:bg-york-red-dark font-semibold"
                     >
                       <Plus className="w-4 h-4" />
                       Create
@@ -133,11 +133,12 @@ export function Header() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="rounded-full hover:bg-white/20 text-white"
+                      className="rounded-full"
+                      aria-label="Your account"
                     >
                       <Avatar className="w-8 h-8">
                         <AvatarImage src={user?.avatar_url || undefined} />
-                        <AvatarFallback className="bg-white/20 text-white text-xs font-semibold">
+                        <AvatarFallback className="bg-primary/10 text-primary text-xs font-semibold">
                           {user?.name ? getInitials(user.name) : "?"}
                         </AvatarFallback>
                       </Avatar>
@@ -168,17 +169,17 @@ export function Header() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="text-white hover:bg-white/20 hover:text-white"
+                  className="text-[15px]"
                   asChild
                 >
-                  <Link href="/auth/login">Sign In</Link>
+                  <Link href="/auth/login">Sign in</Link>
                 </Button>
                 <Button
                   size="sm"
-                  className="bg-white text-primary hover:bg-white/90 font-semibold shadow-none"
+                  className="hover:bg-york-red-dark text-[15px]"
                   asChild
                 >
-                  <Link href="/auth/signup">Get Started</Link>
+                  <Link href="/auth/signup">Get started</Link>
                 </Button>
               </div>
             )}
@@ -187,8 +188,10 @@ export function Header() {
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden text-white hover:bg-white/20"
+              className="lg:hidden"
               onClick={toggleMobileMenu}
+              aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={isMobileMenuOpen}
             >
               {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </Button>
@@ -203,7 +206,7 @@ export function Header() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.2 }}
-          className="md:hidden bg-york-red-dark border-t border-white/20"
+          className="lg:hidden bg-white border-t border-gray-200 shadow-lg"
         >
           <nav className="container mx-auto px-4 py-3 flex flex-col gap-0.5">
             {navItems.map((item) => {
@@ -214,10 +217,8 @@ export function Header() {
                   href={item.href}
                   onClick={closeMobileMenu}
                   className={cn(
-                    "flex items-center gap-3 px-4 py-3 rounded-md transition-colors text-sm font-medium",
-                    isActive
-                      ? "bg-white/20 text-white"
-                      : "text-white/80 hover:text-white hover:bg-white/15"
+                    "flex items-center gap-3 px-3 py-3 rounded-md transition-colors font-medium",
+                    isActive ? "bg-primary/10 text-primary" : "text-gray-700 hover:bg-gray-100"
                   )}
                 >
                   <item.icon className="w-5 h-5" />

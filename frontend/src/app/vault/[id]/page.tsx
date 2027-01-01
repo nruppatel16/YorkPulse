@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SignInPrompt } from "@/components/page";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
@@ -42,14 +43,13 @@ import {
 import { useAuthStore } from "@/stores/auth";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/services/api";
-import { cn } from "@/lib/utils";
 
 const categories = [
   { value: "academics", label: "Academics" },
   { value: "social", label: "Social" },
   { value: "housing", label: "Housing" },
   { value: "safety", label: "Safety" },
-  { value: "mental_health", label: "Mental Health" },
+  { value: "mental_health", label: "Mental health" },
   { value: "general", label: "General" },
 ];
 
@@ -126,7 +126,7 @@ function Lightbox({
     >
       {/* Close */}
       <button
-        className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors"
+        className="absolute top-4 right-4 w-10 h-10 rounded-full bg-gray-200 hover:bg-white/20 flex items-center justify-center transition-colors"
         style={{ zIndex: 10000 }}
         onClick={onClose}
       >
@@ -164,7 +164,7 @@ function Lightbox({
       {/* Prev */}
       {index > 0 && (
         <button
-          className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors"
+          className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-gray-200 hover:bg-white/20 flex items-center justify-center transition-colors"
           style={{ zIndex: 10000 }}
           onClick={(e) => { e.stopPropagation(); handleNavigate(index - 1); }}
         >
@@ -175,7 +175,7 @@ function Lightbox({
       {/* Next */}
       {index < images.length - 1 && (
         <button
-          className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors"
+          className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-gray-200 hover:bg-white/20 flex items-center justify-center transition-colors"
           style={{ zIndex: 10000 }}
           onClick={(e) => { e.stopPropagation(); handleNavigate(index + 1); }}
         >
@@ -186,7 +186,7 @@ function Lightbox({
   );
 }
 
-export default function VaultPostPage() {
+function VaultPostContent() {
   const params = useParams();
   const router = useRouter();
   const postId = params.id as string;
@@ -199,36 +199,6 @@ export default function VaultPostPage() {
 
   const { data: post, isLoading: postLoading } = useVaultPost(postId);
 
-  // Auth guard
-  if (!isAuthenticated) {
-    return (
-      <div className="container mx-auto px-4 py-6 max-w-2xl">
-        <div className="flex items-center gap-3 mb-8">
-          <div className="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center">
-            <Shield className="w-5 h-5 text-purple-700" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold">The Vault</h1>
-            <p className="text-sm text-gray-400">Anonymous community forum</p>
-          </div>
-        </div>
-        <div className="flex flex-col items-center justify-center py-16 text-center">
-          <div className="w-20 h-20 rounded-full bg-purple-500/10 flex items-center justify-center mb-6">
-            <Shield className="w-10 h-10 text-purple-700" />
-          </div>
-          <h2 className="text-xl font-semibold mb-2">Sign in to view this post</h2>
-          <p className="text-gray-400 mb-6 max-w-md">
-            Join anonymous discussions with verified York University students.
-          </p>
-          <Link href="/auth/login">
-            <Button className="bg-purple-600 hover:bg-purple-700">
-              Sign In to Continue
-            </Button>
-          </Link>
-        </div>
-      </div>
-    );
-  }
   const { data: commentsData, isLoading: commentsLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useVaultComments(postId);
   const createCommentMutation = useCreateVaultComment();
@@ -298,7 +268,7 @@ export default function VaultPostPage() {
 
   if (postLoading) {
     return (
-      <div className="container mx-auto px-4 py-6 max-w-2xl">
+      <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 md:py-10">
         <Skeleton className="w-24 h-8 mb-6" />
         <Skeleton className="w-full h-40 mb-6" />
         <Skeleton className="w-full h-32" />
@@ -308,7 +278,7 @@ export default function VaultPostPage() {
 
   if (!post) {
     return (
-      <div className="container mx-auto px-4 py-6 max-w-2xl text-center">
+      <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 md:py-10 text-center">
         <p className="text-gray-400">Post not found</p>
         <Button variant="link" asChild>
           <Link href="/vault">Back to The Vault</Link>
@@ -321,7 +291,7 @@ export default function VaultPostPage() {
   const isAuthor = user?.id === post.author?.id || isAdminUser;
 
   return (
-    <div className="container mx-auto px-4 py-6 max-w-2xl">
+    <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 md:py-10">
       {/* Back Button */}
       <Button variant="ghost" size="sm" asChild className="mb-4">
         <Link href="/vault">
@@ -334,16 +304,16 @@ export default function VaultPostPage() {
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="p-6 rounded-xl bg-white border border-gray-100 shadow-sm mb-6"
+        className="p-6 rounded-xl bg-white border border-gray-200 mb-6"
       >
         {/* Author & Actions */}
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
               {post.is_anonymous ? (
-                <Shield className="w-4 h-4 text-purple-700" />
+                <Shield className="w-4 h-4 text-primary" />
               ) : (
-                <User className="w-4 h-4 text-purple-700" />
+                <User className="w-4 h-4 text-primary" />
               )}
             </div>
             <div>
@@ -367,7 +337,7 @@ export default function VaultPostPage() {
               {isAuthor && (
                 <DropdownMenuItem
                   onClick={handleDeletePost}
-                  className="text-red-700"
+                  className="text-destructive"
                 >
                   <Trash2 className="w-4 h-4 mr-2" />
                   Delete post
@@ -384,7 +354,7 @@ export default function VaultPostPage() {
         </div>
 
         {/* Content */}
-        <h1 className="text-xl font-bold mb-3 rr-mask">{post.title}</h1>
+        <h1 className="text-3xl leading-tight font-bold mb-3 rr-mask">{post.title}</h1>
         <p className="text-gray-700 whitespace-pre-wrap mb-4 rr-mask">{post.content}</p>
 
         {/* Images */}
@@ -450,7 +420,7 @@ export default function VaultPostPage() {
             <Button
               type="submit"
               size="sm"
-              className="bg-purple-600 hover:bg-purple-700"
+              className="bg-primary hover:bg-york-red-dark text-white"
               disabled={createCommentMutation.isPending || !comment.trim()}
             >
               {createCommentMutation.isPending ? (
@@ -494,12 +464,12 @@ export default function VaultPostPage() {
                 key={c.id}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="p-4 rounded-lg bg-white border border-gray-100 shadow-sm"
+                className="p-4 rounded-lg bg-white border border-gray-200"
               >
                 <div className="flex items-center gap-2 mb-2">
                   {c.is_anonymous ? (
                     <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center">
-                      <Shield className="w-3 h-3 text-purple-700" />
+                      <Shield className="w-3 h-3 text-primary" />
                     </div>
                   ) : (
                     <Avatar className="w-6 h-6">
@@ -540,4 +510,20 @@ export default function VaultPostPage() {
       </div>
     </div>
   );
+}
+
+// The sign-in check lives in its own component so the page's hooks always run in the same order.
+export default function VaultPostPage() {
+  const { isAuthenticated } = useAuthStore();
+
+  if (!isAuthenticated) {
+    return (
+      <SignInPrompt
+        title="The Vault"
+        description="Sign in to read this post and reply, with your name or without it."
+      />
+    );
+  }
+
+  return <VaultPostContent />;
 }

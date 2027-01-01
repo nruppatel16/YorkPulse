@@ -56,7 +56,7 @@ export function PrivacyActivitySection() {
   };
 
   return (
-    <div className="mt-6 p-4 rounded-xl bg-white border border-gray-100 shadow-sm">
+    <div className="mt-6 p-4 rounded-xl bg-white border border-gray-200">
       <div className="flex items-center gap-2 mb-3">
         <Shield className="w-4 h-4 text-primary" />
         <h3 className="font-semibold text-sm text-gray-900">Privacy &amp; Activity</h3>
@@ -80,7 +80,7 @@ export function PrivacyActivitySection() {
           )}
         </div>
 
-        <div className="flex items-start justify-between gap-3 pt-3 border-t border-gray-100">
+        <div className="flex items-start justify-between gap-3 pt-3 border-t border-gray-200">
           <div>
             <p className="text-sm font-medium text-gray-900">Session replay</p>
             <p className="text-xs text-gray-500 mt-0.5">

@@ -2,149 +2,116 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import {
-  Shield,
-  Plus,
-  Filter,
-  MessageCircle,
-  Flag,
-  User,
-  Clock,
-  Loader2,
-} from "lucide-react";
+import { MessageCircle, MessagesSquare, Plus, Shield } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  cardClass,
+  EmptyState,
+  FilterChips,
+  LoadMore,
+  Page,
+  PageHeader,
+  SignInPrompt,
+} from "@/components/page";
 import { useVaultPosts } from "@/hooks/useVault";
 import { useUIStore } from "@/stores/ui";
 import { useAuthStore } from "@/stores/auth";
+import { initials, timeAgo } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import type { VaultPost } from "@/types";
 
 const categories = [
-  { value: "all", label: "All Posts" },
+  { value: "all", label: "All posts" },
   { value: "academics", label: "Academics" },
   { value: "social", label: "Social" },
   { value: "housing", label: "Housing" },
   { value: "safety", label: "Safety" },
-  { value: "mental_health", label: "Mental Health" },
+  { value: "mental_health", label: "Mental health" },
   { value: "general", label: "General" },
 ];
 
 function PostCard({ post }: { post: VaultPost }) {
-  const timeAgo = (date: string) => {
-    const seconds = Math.floor((Date.now() - new Date(date).getTime()) / 1000);
-    if (seconds < 60) return "just now";
-    if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
-    if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
-    return `${Math.floor(seconds / 86400)}d ago`;
-  };
-
-  const hasImages = post.images && post.images.length > 0;
+  const images = post.images ?? [];
+  const category = categories.find((c) => c.value === post.category)?.label || post.category;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      whileHover={{ scale: 1.01 }}
-      transition={{ duration: 0.2 }}
-    >
-      <div className="rounded-xl bg-white border border-gray-100 shadow-sm hover:border-primary/30 hover:shadow-md transition-all duration-200 overflow-hidden">
-        <Link href={`/vault/${post.id}`}>
-          <div className="p-4">
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex-1 min-w-0">
-                {/* Author & Time */}
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center">
-                    {post.is_anonymous ? (
-                      <Shield className="w-3 h-3 text-primary" />
-                    ) : (
-                      <User className="w-3 h-3 text-primary" />
-                    )}
-                  </div>
-                  <span className="text-sm text-gray-500">
-                    {post.is_anonymous ? "Anonymous" : post.author?.name || "Unknown"}
-                  </span>
-                  <span className="text-gray-500">•</span>
-                  <span className="text-xs text-gray-400 flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
-                    {timeAgo(post.created_at)}
-                  </span>
-                </div>
+    <article className={cn(cardClass, "overflow-hidden")}>
+      <Link href={`/vault/${post.id}`} className="block p-5">
+        <div className="flex items-center gap-2.5 text-sm text-gray-600">
+          {post.is_anonymous ? (
+            <span className="flex size-7 items-center justify-center rounded-full bg-gray-100">
+              <Shield className="size-3.5 text-gray-600" aria-hidden />
+            </span>
+          ) : (
+            <Avatar className="size-7">
+              <AvatarImage src={post.author?.avatar_url || undefined} alt="" />
+              <AvatarFallback className="bg-gray-100 text-[10px] text-gray-600">
+                {initials(post.author?.name)}
+              </AvatarFallback>
+            </Avatar>
+          )}
+          <span className="truncate font-medium text-foreground">
+            {post.is_anonymous ? "Anonymous" : post.author?.name || "Unknown"}
+          </span>
+          <span className="shrink-0">{timeAgo(post.created_at)}</span>
+        </div>
 
-                {/* Title */}
-                <h3 className="font-semibold mb-1 line-clamp-2 rr-mask">{post.title}</h3>
+        <h2 className="mt-3 line-clamp-2 text-xl font-semibold leading-snug rr-mask">{post.title}</h2>
+        <p className="mt-1.5 line-clamp-3 text-gray-600 rr-mask">{post.content}</p>
 
-                {/* Content Preview */}
-                <p className="text-sm text-gray-500 line-clamp-2 mb-3 rr-mask">
-                  {post.content}
-                </p>
+        <div className="mt-4 flex items-center gap-4 text-sm text-gray-600">
+          <span>{category}</span>
+          <span className="inline-flex items-center gap-1.5">
+            <MessageCircle className="size-4" aria-hidden />
+            {post.comment_count} {post.comment_count === 1 ? "comment" : "comments"}
+          </span>
+        </div>
+      </Link>
 
-                {/* Footer */}
-                <div className="flex items-center gap-3">
-                  <Badge variant="secondary" className="text-xs">
-                    {categories.find((c) => c.value === post.category)?.label || post.category}
-                  </Badge>
-                  <div className="flex items-center gap-1 text-xs text-gray-400">
-                    <MessageCircle className="w-3 h-3" />
-                    {post.comment_count}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </Link>
-
-        {/* Image scroll strip — outside Link so swipe doesn't navigate */}
-        {hasImages && (
-          <div
-            className="flex gap-2 overflow-x-auto px-4 pb-3 scrollbar-hide"
-            style={{ scrollSnapType: "x mandatory" }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {post.images!.map((url, i) => (
-              <Link key={i} href={`/vault/${post.id}`} style={{ scrollSnapAlign: "start", flexShrink: 0 }}>
-                <div className="relative">
-                  <img
-                    src={url}
-                    alt={`Image ${i + 1}`}
-                    className="h-48 w-auto max-w-[240px] rounded-lg object-cover"
-                  />
-                  {post.images!.length > 1 && (
-                    <div className="absolute bottom-1.5 left-1.5 bg-black/60 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded-full leading-none">
-                      {i + 1}/{post.images!.length}
-                    </div>
-                  )}
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
-      </div>
-    </motion.div>
+      {/* Image strip sits outside the main link so swiping doesn't open the post */}
+      {images.length > 0 && (
+        <div
+          className="flex gap-2 overflow-x-auto px-5 pb-5 scrollbar-hide"
+          style={{ scrollSnapType: "x mandatory" }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {images.map((url, i) => (
+            <Link
+              key={i}
+              href={`/vault/${post.id}`}
+              className="relative shrink-0"
+              style={{ scrollSnapAlign: "start" }}
+            >
+              <img
+                src={url}
+                alt={`Image ${i + 1}`}
+                className="h-48 w-auto max-w-[280px] rounded-lg object-cover"
+              />
+              {images.length > 1 && (
+                <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
+                  {i + 1}/{images.length}
+                </span>
+              )}
+            </Link>
+          ))}
+        </div>
+      )}
+    </article>
   );
 }
 
 function PostSkeleton() {
   return (
-    <div className="p-4 rounded-xl bg-white border border-gray-100 shadow-sm">
-      <div className="flex items-center gap-2 mb-3">
-        <Skeleton className="w-6 h-6 rounded-full" />
-        <Skeleton className="w-24 h-4" />
+    <div className="rounded-xl border border-gray-200 p-5">
+      <div className="flex items-center gap-2.5">
+        <Skeleton className="size-7 rounded-full" />
+        <Skeleton className="h-4 w-28" />
       </div>
-      <Skeleton className="w-3/4 h-5 mb-2" />
-      <Skeleton className="w-full h-4 mb-1" />
-      <Skeleton className="w-2/3 h-4 mb-3" />
-      <Skeleton className="w-20 h-5 rounded-full" />
+      <Skeleton className="mt-4 h-6 w-3/4" />
+      <Skeleton className="mt-3 h-4 w-full" />
+      <Skeleton className="mt-2 h-4 w-2/3" />
     </div>
   );
 }
@@ -162,78 +129,32 @@ export default function VaultPage() {
 
   const posts = data?.pages.flatMap((page) => page.items) || [];
 
-  // Auth guard
   if (!isAuthenticated) {
     return (
-      <div className="px-4 py-6">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-            <Shield className="w-5 h-5 text-primary" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold">The Vault</h1>
-            <p className="text-sm text-gray-400">Anonymous community forum</p>
-          </div>
-        </div>
-        <div className="flex flex-col items-center justify-center py-16 text-center">
-          <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-6">
-            <Shield className="w-10 h-10 text-primary" />
-          </div>
-          <h2 className="text-xl font-semibold mb-2">Sign in to access The Vault</h2>
-          <p className="text-gray-400 mb-6 max-w-md">
-            Join anonymous discussions with verified York University students.
-          </p>
-          <Link href="/auth/login">
-            <Button className="bg-primary hover:bg-york-red-dark">
-              Sign In to Continue
-            </Button>
-          </Link>
-        </div>
-      </div>
+      <SignInPrompt
+        title="The Vault"
+        description="Ask what you wouldn't ask out loud. Post anonymously to an audience of verified York students."
+      />
     );
   }
 
   return (
-    <div className="px-4 py-6">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-            <Shield className="w-5 h-5 text-primary" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold">The Vault</h1>
-            <p className="text-sm text-gray-400">Anonymous community forum</p>
-          </div>
-        </div>
-        <Button
-          onClick={() => openCreateModal("vault")}
-          size="sm"
-          className="bg-primary hover:bg-york-red-dark"
-        >
-          <Plus className="w-4 h-4 mr-1" />
-          Post
+    <Page width="narrow">
+      <PageHeader title="The Vault" description="Anonymous posts from verified York students.">
+        <Button onClick={() => openCreateModal("vault")} className="hover:bg-york-red-dark">
+          <Plus />
+          New post
         </Button>
-      </div>
+      </PageHeader>
 
-      {/* Filters */}
-      <div className="flex items-center gap-3 mb-6">
-        <Filter className="w-4 h-4 text-gray-400" />
-        <Select value={category} onValueChange={setCategory}>
-          <SelectTrigger className="w-40">
-            <SelectValue placeholder="Category" />
-          </SelectTrigger>
-          <SelectContent>
-            {categories.map((cat) => (
-              <SelectItem key={cat.value} value={cat.value}>
-                {cat.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <FilterChips
+        label="Filter by topic"
+        options={categories}
+        value={category}
+        onChange={setCategory}
+        className="mb-6"
+      />
 
-      {/* Posts */}
       <div className="space-y-4">
         {isLoading ? (
           <>
@@ -242,46 +163,20 @@ export default function VaultPage() {
             <PostSkeleton />
           </>
         ) : posts.length === 0 ? (
-          <div className="text-center py-12">
-            <Shield className="w-12 h-12 mx-auto text-gray-700 mb-4" />
-            <p className="text-gray-400">No posts yet</p>
-            {isAuthenticated && (
-              <Button
-                onClick={() => openCreateModal("vault")}
-                variant="link"
-                className="text-primary"
-              >
-                Be the first to post
-              </Button>
-            )}
-          </div>
+          <EmptyState
+            icon={MessagesSquare}
+            title="No posts here yet"
+            description="Start the conversation. You choose whether your name shows."
+          >
+            <Button onClick={() => openCreateModal("vault")} className="hover:bg-york-red-dark">
+              Write a post
+            </Button>
+          </EmptyState>
         ) : (
-          <>
-            {posts.map((post) => (
-              <PostCard key={post.id} post={post} />
-            ))}
-
-            {hasNextPage && (
-              <div className="text-center pt-4">
-                <Button
-                  variant="outline"
-                  onClick={() => fetchNextPage()}
-                  disabled={isFetchingNextPage}
-                >
-                  {isFetchingNextPage ? (
-                    <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Loading...
-                    </>
-                  ) : (
-                    "Load more"
-                  )}
-                </Button>
-              </div>
-            )}
-          </>
+          posts.map((post) => <PostCard key={post.id} post={post} />)
         )}
       </div>
-    </div>
+      <LoadMore show={hasNextPage} loading={isFetchingNextPage} onClick={() => fetchNextPage()} />
+    </Page>
   );
 }

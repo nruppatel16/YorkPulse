@@ -24,14 +24,14 @@ function CheckEmailContent() {
       </div>
 
       <div className="space-y-2">
-        <h1 className="text-2xl font-bold">Check your email</h1>
+        <h1 className="text-3xl leading-tight font-bold">Check your email</h1>
         <p className="text-gray-500">
           We sent a magic link to{" "}
           <span className="text-gray-900 font-medium">{email}</span>
         </p>
       </div>
 
-      <div className="p-4 rounded-lg bg-white border border-gray-100 shadow-sm text-sm text-gray-500">
+      <div className="p-4 rounded-lg bg-white border border-gray-200 text-sm text-gray-500">
         <p>
           Click the link in the email to {isSignup ? "complete your signup" : "sign in"}.
           The link will expire in 15 minutes.
@@ -40,12 +40,12 @@ function CheckEmailContent() {
 
       {/* Dev mode: Direct verification link */}
       {devToken && (
-        <div className="p-4 rounded-lg bg-yellow-500/10 border border-yellow-500/30">
-          <p className="text-sm text-yellow-800 font-medium mb-2">Development Mode</p>
+        <div className="p-4 rounded-lg bg-gray-100 border border-gray-200">
+          <p className="text-sm text-primary font-medium mb-2">Development Mode</p>
           <p className="text-xs text-gray-500 mb-3">
             Email sending is not configured. Use the link below to verify:
           </p>
-          <Button asChild className="w-full bg-yellow-600 hover:bg-yellow-700">
+          <Button asChild className="w-full bg-primary hover:bg-york-red-dark text-white">
             <Link href={`/auth/verify?token=${encodeURIComponent(devToken)}`}>
               Verify Email (Dev)
             </Link>

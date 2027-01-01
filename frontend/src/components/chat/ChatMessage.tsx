@@ -114,7 +114,7 @@ export function ChatMessage({
           {onReply && id && (
             <button
               onClick={handleReply}
-              className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-white/10 rounded"
+              className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-gray-100 rounded"
               title="Reply"
             >
               <Reply className="w-3 h-3 text-gray-500" />
@@ -128,7 +128,7 @@ export function ChatMessage({
             onClick={() => onScrollToMessage?.(replyTo.id)}
             className={cn(
               "mb-2 px-2 py-1.5 rounded-lg border-l-2 border-primary/30 bg-gray-50 text-xs w-full",
-              "hover:bg-white/10 transition-colors cursor-pointer",
+              "hover:bg-gray-100 transition-colors cursor-pointer",
               isOwn ? "text-right" : "text-left"
             )}
           >

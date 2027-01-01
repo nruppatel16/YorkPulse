@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Campus Explorer | YorkPulse</title>
+<meta name="description" content="Walk around York University's Keele campus in 3D and find its landmarks and stories.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#191316">
+<link rel="icon" href="/icon-192.png">
+  <script type="module" crossorigin src="./assets/index-BxmCFtca.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-mdCXwb67.css">
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="3D campus. Walk with W A S D or the arrow keys."></canvas>
+
+<div id="hud" hidden>
+  <div id="top">
+    <a id="exit" href="/campus" aria-label="Leave the game and go back to YorkPulse"><span class="yp">YP</span><span class="lbl">Leave</span></a>
+    <div id="where" role="status"></div>
+    <div id="tools">
+      <button id="bTime" type="button">Day</button>
+      <button id="bSound" type="button" aria-pressed="true">Sound on</button>
+      <button id="bHelp" type="button">Controls</button>
+    </div>
+  </div>
+  <button id="guideBtn" type="button" aria-label="Open the campus guide"><canvas id="map" width="336" height="336" aria-hidden="true"></canvas><span id="count"></span></button>
+  <button id="prompt" type="button" hidden></button>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="stick" hidden aria-hidden="true"><i></i></div>
+  <button id="jump" type="button" hidden>Jump</button>
+</div>
+
+<section id="card" aria-labelledby="cardH" hidden></section>
+
+<section id="start">
+  <div class="in">
+    <a class="home" href="/campus"><span class="yp">YP</span>YorkPulse</a>
+    <h1>Campus Explorer</h1>
+    <p>Walk the Keele campus in 3D. Find 9 landmarks and 8 stories only York students would get.</p>
+    <fieldset id="who"><legend>Play as</legend></fieldset>
+    <button id="play" type="button" disabled>Loading campus</button>
+    <div id="bar" aria-hidden="true"><i></i></div>
+    <p id="hint"></p>
+  </div>
+</section>
+
+<dialog id="guide" aria-labelledby="guideH">
+  <header><h2 id="guideH">Campus guide</h2><button type="button" data-close>Close</button></header>
+  <p id="guideP"></p>
+  <div id="list"></div>
+</dialog>
+
+<dialog id="help" aria-labelledby="helpH">
+  <header><h2 id="helpH">Controls</h2><button type="button" data-close>Close</button></header>
+  <dl>
+    <div><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Walk. Arrow keys work too</dd></div>
+    <div><dt><kbd>Shift</kbd></dt><dd>Run</dd></div>
+    <div><dt><kbd>Space</kbd></dt><dd>Jump</dd></div>
+    <div><dt>Drag</dt><dd>Look around. Scroll to zoom</dd></div>
+    <div><dt><kbd>E</kbd></dt><dd>Look closer at a landmark or story</dd></div>
+    <div><dt><kbd>M</kbd></dt><dd>Open the campus guide</dd></div>
+    <div><dt>Touch</dt><dd>Left thumb walks, right thumb looks</dd></div>
+  </dl>
+  <p class="fine">An unofficial student-made model. Map data © OpenStreetMap contributors. Building heights contain information licensed under the Open Government Licence – Toronto. Characters: Microsoft Rocketbox avatars, MIT licence.</p>
+</dialog>
+</body>
+</html>

@@ -44,25 +44,13 @@ export function FloatingActionButton() {
           damping: 17,
         }}
         onClick={handleClick}
-        className="fixed bottom-8 right-6 md:right-8 z-40 group"
+        className="fixed bottom-20 right-5 z-40 md:hidden"
         aria-label={config.label}
       >
-        {/* Glow effect */}
-        <div className="absolute inset-0 rounded-full bg-primary blur-lg opacity-30 group-hover:opacity-50 transition-opacity" />
-
         {/* Button */}
-        <div className="relative flex items-center justify-center w-14 h-14 rounded-full bg-primary hover:bg-york-red-dark shadow-lg shadow-red-300/40 border border-white/20">
+        <div className="flex items-center justify-center w-14 h-14 rounded-full bg-primary shadow-lg">
           <Plus className="w-6 h-6 text-white" />
         </div>
-
-        {/* Tooltip */}
-        <motion.span
-          initial={{ opacity: 0, x: 10 }}
-          whileHover={{ opacity: 1, x: 0 }}
-          className="absolute right-full mr-3 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-lg bg-white backdrop-blur-sm text-gray-700 text-sm font-medium whitespace-nowrap border border-gray-100 shadow-sm pointer-events-none"
-        >
-          {config.label}
-        </motion.span>
       </motion.button>
     </AnimatePresence>
   );

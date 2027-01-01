@@ -33,6 +33,7 @@ import {
 import { api } from "@/services/api";
 import { CameraModal } from "@/components/ui/camera-modal";
 import { Button } from "@/components/ui/button";
+import { SignInPrompt } from "@/components/page";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -61,13 +62,13 @@ const categories = [
 
 const conditions = [
   { value: "new", label: "New" },
-  { value: "like_new", label: "Like New" },
+  { value: "like_new", label: "Like new" },
   { value: "good", label: "Good" },
   { value: "fair", label: "Fair" },
   { value: "poor", label: "Poor" },
 ];
 
-export default function ListingDetailPage() {
+function ListingDetailContent() {
   const params = useParams();
   const router = useRouter();
   const listingId = params.id as string;
@@ -89,36 +90,6 @@ export default function ListingDetailPage() {
 
   const { data: listing, isLoading } = useMarketplaceListing(listingId);
 
-  // Auth guard
-  if (!isAuthenticated) {
-    return (
-      <div className="container mx-auto px-4 py-6 max-w-2xl">
-        <div className="flex items-center gap-3 mb-8">
-          <div className="w-10 h-10 rounded-xl bg-red-500/20 flex items-center justify-center">
-            <ShoppingBag className="w-5 h-5 text-red-700" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold">Marketplace</h1>
-            <p className="text-sm text-gray-400">Buy & sell with verified students</p>
-          </div>
-        </div>
-        <div className="flex flex-col items-center justify-center py-16 text-center">
-          <div className="w-20 h-20 rounded-full bg-red-500/10 flex items-center justify-center mb-6">
-            <ShoppingBag className="w-10 h-10 text-red-700" />
-          </div>
-          <h2 className="text-xl font-semibold mb-2">Sign in to view this listing</h2>
-          <p className="text-gray-400 mb-6 max-w-md">
-            Browse and buy from verified York University students.
-          </p>
-          <Link href="/auth/login">
-            <Button className="bg-red-500 hover:bg-red-600">
-              Sign In to Continue
-            </Button>
-          </Link>
-        </div>
-      </div>
-    );
-  }
   const { data: sellerRating } = useUserRatingSummary(listing?.seller.id || "");
   const deleteListingMutation = useDeleteListing();
   const updateListingMutation = useUpdateListing();
@@ -266,7 +237,7 @@ export default function ListingDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto px-4 py-6 max-w-4xl">
+      <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 md:py-10">
         <Skeleton className="w-24 h-8 mb-6" />
         <div className="grid md:grid-cols-2 gap-6">
           <Skeleton className="aspect-square rounded-xl" />
@@ -282,7 +253,7 @@ export default function ListingDetailPage() {
 
   if (!listing) {
     return (
-      <div className="container mx-auto px-4 py-6 max-w-4xl text-center">
+      <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 md:py-10 text-center">
         <p className="text-gray-400">Listing not found</p>
         <Button variant="link" asChild>
           <Link href="/marketplace">Back to Marketplace</Link>
@@ -296,7 +267,7 @@ export default function ListingDetailPage() {
   const images = listing.images?.length ? listing.images : [];
 
   return (
-    <div className="container mx-auto px-4 py-6 max-w-4xl">
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 md:py-10">
       {/* Back Button */}
       <Button variant="ghost" size="sm" asChild className="mb-4">
         <Link href="/marketplace">
@@ -308,7 +279,7 @@ export default function ListingDetailPage() {
       <div className="grid md:grid-cols-2 gap-6">
         {/* Images */}
         <div className="space-y-3">
-          <div className="aspect-square rounded-xl bg-white overflow-hidden">
+          <div className="aspect-square rounded-xl bg-gray-100 overflow-hidden">
             {images.length > 0 ? (
               <img
                 src={images[selectedImage]}
@@ -317,7 +288,7 @@ export default function ListingDetailPage() {
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center">
-                <ShoppingBag className="w-16 h-16 text-gray-700" />
+                <ShoppingBag className="w-16 h-16 text-gray-400" />
               </div>
             )}
           </div>
@@ -330,7 +301,7 @@ export default function ListingDetailPage() {
                   onClick={() => setSelectedImage(i)}
                   className={cn(
                     "w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 border-2 transition-colors",
-                    selectedImage === i ? "border-red-500" : "border-transparent"
+                    selectedImage === i ? "border-primary" : "border-transparent"
                   )}
                 >
                   <img src={img} alt="" className="w-full h-full object-cover" />
@@ -350,18 +321,18 @@ export default function ListingDetailPage() {
 
               <div className="space-y-2">
                 <Label>Title</Label>
-                <Input value={editTitle} onChange={(e) => setEditTitle(e.target.value)} className="focus-visible:ring-red-500" />
+                <Input value={editTitle} onChange={(e) => setEditTitle(e.target.value)} className="" />
               </div>
 
               <div className="space-y-2">
                 <Label>Description</Label>
-                <Textarea value={editDescription} onChange={(e) => setEditDescription(e.target.value)} className="min-h-[100px] focus-visible:ring-red-500" />
+                <Textarea value={editDescription} onChange={(e) => setEditDescription(e.target.value)} className="min-h-[100px]" />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
                   <Label>Price ($)</Label>
-                  <Input type="number" min="0" step="0.01" value={editPrice} onChange={(e) => setEditPrice(e.target.value)} className="focus-visible:ring-red-500" />
+                  <Input type="number" min="0" step="0.01" value={editPrice} onChange={(e) => setEditPrice(e.target.value)} className="" />
                 </div>
                 <div className="space-y-2">
                   <Label>Condition</Label>
@@ -389,12 +360,12 @@ export default function ListingDetailPage() {
                 <Label>Photos (up to 5)</Label>
                 <div className="flex flex-wrap gap-2">
                   {editImages.map((url, i) => (
-                    <div key={i} className="relative w-20 h-20 rounded-lg overflow-hidden border border-gray-100">
+                    <div key={i} className="relative w-20 h-20 rounded-lg overflow-hidden border border-gray-200">
                       <img src={url} alt="" className="w-full h-full object-cover" />
                       <button
                         type="button"
                         onClick={() => setEditImages((prev) => prev.filter((_, idx) => idx !== i))}
-                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 flex items-center justify-center hover:bg-red-600 transition-colors"
+                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 flex items-center justify-center hover:bg-primary transition-colors"
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -406,12 +377,12 @@ export default function ListingDetailPage() {
                         type="button"
                         onClick={() => setShowPhotoMenu((v) => !v)}
                         disabled={isUploadingImage}
-                        className="w-20 h-20 rounded-lg border-2 border-dashed border-white/20 hover:border-red-500/50 transition-colors flex flex-col items-center justify-center gap-1 text-gray-400 hover:text-red-700"
+                        className="w-20 h-20 rounded-lg border-2 border-dashed border-gray-300 hover:border-primary/50 transition-colors flex flex-col items-center justify-center gap-1 text-gray-400 hover:text-destructive"
                       >
                         {isUploadingImage ? <Loader2 className="w-5 h-5 animate-spin" /> : <><ImagePlus className="w-5 h-5" /><span className="text-[10px]">Add</span></>}
                       </button>
                       {showPhotoMenu && (
-                        <div className="absolute bottom-full left-0 mb-2 w-40 rounded-xl bg-white border border-gray-100 shadow-xl overflow-hidden z-50">
+                        <div className="absolute bottom-full left-0 mb-2 w-40 rounded-xl bg-white border border-gray-200 shadow-xl overflow-hidden z-50">
                           <button type="button" onClick={() => { setShowPhotoMenu(false); setIsCameraOpen(true); }} className="flex items-center gap-2 w-full px-4 py-3 text-sm text-gray-700 hover:bg-gray-50">
                             <Camera className="w-4 h-4" /> Take Photo
                           </button>
@@ -429,7 +400,7 @@ export default function ListingDetailPage() {
                 <Button variant="outline" className="flex-1" onClick={() => setIsEditing(false)}>
                   <X className="w-4 h-4 mr-2" /> Cancel
                 </Button>
-                <Button onClick={handleEditSave} disabled={updateListingMutation.isPending} className="flex-1 bg-red-600 hover:bg-red-700">
+                <Button onClick={handleEditSave} disabled={updateListingMutation.isPending} className="flex-1 bg-primary hover:bg-york-red-dark text-white">
                   {updateListingMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
                   Save
                 </Button>
@@ -446,8 +417,8 @@ export default function ListingDetailPage() {
 
           {/* Title & Price */}
           <div>
-            <h1 className="text-2xl font-bold mb-2">{listing.title}</h1>
-            <p className="text-3xl font-bold text-red-700">
+            <h1 className="text-3xl leading-tight font-bold mb-2">{listing.title}</h1>
+            <p className="text-2xl font-semibold tabular-nums">
               ${Number(listing.price).toFixed(2)}
             </p>
           </div>
@@ -463,7 +434,7 @@ export default function ListingDetailPage() {
           </div>
 
           {/* Description */}
-          <div className="p-4 rounded-lg bg-white border border-gray-100 shadow-sm">
+          <div className="p-4 rounded-lg bg-white border border-gray-200">
             <p className="text-gray-700 whitespace-pre-wrap">{listing.description}</p>
           </div>
 
@@ -481,10 +452,10 @@ export default function ListingDetailPage() {
               <Button
                 onClick={handleMarkSold}
                 disabled={listing.status === "sold"}
-                className="flex-1 bg-green-600 hover:bg-green-700"
+                className="flex-1 bg-primary hover:bg-york-red-dark text-white"
               >
                 <Check className="w-4 h-4 mr-2" />
-                {listing.status === "sold" ? "Sold" : "Mark as Sold"}
+                {listing.status === "sold" ? "Sold" : "Mark as sold"}
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -497,7 +468,7 @@ export default function ListingDetailPage() {
                     <Pencil className="w-4 h-4 mr-2" />
                     Edit listing
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={handleDelete} className="text-red-700">
+                  <DropdownMenuItem onClick={handleDelete} className="text-destructive">
                     <Trash2 className="w-4 h-4 mr-2" />
                     Delete listing
                   </DropdownMenuItem>
@@ -508,21 +479,21 @@ export default function ListingDetailPage() {
             isAuthenticated && (
               <Button
                 onClick={handleContact}
-                className="w-full bg-red-500 hover:bg-red-600"
+                className="w-full bg-primary hover:bg-york-red-dark text-white"
                 disabled={startConversationMutation.isPending}
               >
                 <MessageCircle className="w-4 h-4 mr-2" />
-                Contact Seller
+                Message seller
               </Button>
             )
           ))}
 
           {/* Seller Card */}
-          <div className="p-4 rounded-xl bg-white border border-gray-100 shadow-sm">
+          <div className="p-4 rounded-xl bg-white border border-gray-200">
             <div className="flex items-center gap-3">
               <Avatar className="w-12 h-12">
                 <AvatarImage src={listing.seller.avatar_url || undefined} />
-                <AvatarFallback className="bg-red-500/20 text-red-700">
+                <AvatarFallback className="bg-gray-100 text-gray-700">
                   {listing.seller.name
                     .split(" ")
                     .map((n) => n[0])
@@ -535,7 +506,7 @@ export default function ListingDetailPage() {
                 <p className="font-medium">{listing.seller.name}</p>
                 {sellerRating?.marketplace_rating && (
                   <div className="flex items-center gap-1 text-sm text-gray-500">
-                    <Star className="w-3 h-3 fill-yellow-500 text-yellow-500" />
+                    <Star className="w-3 h-3 fill-foreground text-foreground" />
                     {sellerRating.marketplace_rating.toFixed(1)}
                     <span className="text-gray-500">
                       ({sellerRating.marketplace_count} reviews)
@@ -544,7 +515,7 @@ export default function ListingDetailPage() {
                 )}
               </div>
               <Button variant="outline" size="sm" asChild>
-                <Link href={`/profile/${listing.seller.id}`}>View Profile</Link>
+                <Link href={`/profile/${listing.seller.id}`}>View profile</Link>
               </Button>
             </div>
           </div>
@@ -552,4 +523,20 @@ export default function ListingDetailPage() {
       </div>
     </div>
   );
+}
+
+// The sign-in check lives in its own component so the page's hooks always run in the same order.
+export default function ListingDetailPage() {
+  const { isAuthenticated } = useAuthStore();
+
+  if (!isAuthenticated) {
+    return (
+      <SignInPrompt
+        title="Marketplace"
+        description="Sign in to see this listing and message the seller."
+      />
+    );
+  }
+
+  return <ListingDetailContent />;
 }

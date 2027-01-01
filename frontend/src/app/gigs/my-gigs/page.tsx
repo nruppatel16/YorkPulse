@@ -19,6 +19,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SignInPrompt } from "@/components/page";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -69,48 +70,30 @@ function timeAgo(date: string): string {
 }
 
 function GigCard({ gig }: { gig: Gig }) {
-  const cat = categoryConfig[gig.category];
   const isOffering = gig.gig_type === "offering";
 
   return (
     <Link href={`/gigs/${gig.id}`}>
       <motion.div
-        whileHover={{ scale: 1.02 }}
-        className={cn(
-          "p-4 rounded-xl bg-white border border-gray-100 shadow-sm transition-colors cursor-pointer",
-          isOffering
-            ? "border-green-500/20 hover:border-green-500/40"
-            : "border-orange-500/20 hover:border-orange-500/40"
-        )}
+        className="p-4 rounded-xl bg-white border border-gray-200 transition-colors cursor-pointer hover:border-primary/50"
       >
         {/* Header */}
         <div className="flex items-start justify-between mb-3">
           <div className="flex items-center gap-2">
             <Badge
               variant="secondary"
-              className={cn(
-                "text-xs",
-                isOffering ? "bg-green-500/20 text-green-700" : "bg-orange-500/20 text-orange-700"
-              )}
+              className="text-xs bg-gray-100 text-gray-700"
             >
-              <cat.icon />{cat.label}
+              {isOffering ? "Offering" : "Needs help"}
             </Badge>
             <Badge
               variant="secondary"
-              className={cn(
-                "text-xs",
-                gig.status === "active" && "bg-green-500/20 text-green-700",
-                gig.status === "in_progress" && "bg-blue-500/20 text-blue-700",
-                gig.status === "completed" && "bg-zinc-500/20 text-gray-500"
-              )}
+              className="text-xs capitalize"
             >
               {gig.status.replace("_", " ")}
             </Badge>
           </div>
-          <span className={cn(
-            "inline-flex items-center gap-1 font-semibold text-sm",
-            isOffering ? "text-green-700" : "text-orange-700"
-          )}>
+          <span className="inline-flex items-center gap-1 font-semibold text-sm text-primary">
             {isNegotiable(gig) && <MessageCircle className="w-3.5 h-3.5" />}
             {formatPrice(gig)}
           </span>
@@ -138,31 +121,18 @@ function GigCard({ gig }: { gig: Gig }) {
 function ResponseCard({ response }: { response: GigResponse }) {
   return (
     <div
-      className={cn(
-        "p-4 rounded-xl bg-white border border-gray-100 shadow-sm",
-        response.status === "pending"
-          ? "border-yellow-500/20"
-          : response.status === "accepted"
-          ? "border-green-500/20"
-          : "border-zinc-500/20"
-      )}
+      className="p-4 rounded-xl bg-white border border-gray-200"
     >
       <div className="flex items-start justify-between mb-3">
         <div>
           <p className="text-xs text-gray-400 mb-1">Responded to</p>
-          <Link href={`/gigs/${response.gig_id}`} className="font-medium hover:text-purple-700 transition-colors">
-            View Gig →
+          <Link href={`/gigs/${response.gig_id}`} className="font-medium hover:text-primary transition-colors">
+            View gig
           </Link>
         </div>
         <Badge
           variant="secondary"
-          className={cn(
-            "text-xs",
-            response.status === "pending" && "bg-yellow-500/20 text-yellow-800",
-            response.status === "accepted" && "bg-green-500/20 text-green-700",
-            response.status === "rejected" && "bg-red-500/20 text-red-700",
-            response.status === "completed" && "bg-zinc-500/20 text-gray-500"
-          )}
+          className="text-xs capitalize"
         >
           {response.status}
         </Badge>
@@ -173,7 +143,7 @@ function ResponseCard({ response }: { response: GigResponse }) {
       )}
 
       {response.proposed_price && (
-        <p className="text-sm text-green-700 mb-2">
+        <p className="text-sm text-primary mb-2">
           Proposed: ${response.proposed_price}
         </p>
       )}
@@ -197,31 +167,15 @@ export default function MyGigsPage() {
   // Auth guard
   if (!isAuthenticated) {
     return (
-      <div className="container mx-auto px-4 py-6 max-w-2xl">
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold">My Gigs</h1>
-          <p className="text-gray-500 text-sm">Manage your gigs and responses</p>
-        </div>
-        <div className="flex flex-col items-center justify-center py-16 text-center">
-          <div className="w-20 h-20 rounded-full bg-yellow-500/10 flex items-center justify-center mb-6">
-            <GraduationCap className="w-10 h-10 text-yellow-800" />
-          </div>
-          <h2 className="text-xl font-semibold mb-2">Sign in to view your gigs</h2>
-          <p className="text-gray-400 mb-6 max-w-md">
-            Manage your gig postings and responses.
-          </p>
-          <Link href="/auth/login">
-            <Button className="bg-yellow-500 hover:bg-yellow-600 text-black">
-              Sign In to Continue
-            </Button>
-          </Link>
-        </div>
-      </div>
+      <SignInPrompt
+        title="My gigs"
+        description="Sign in to see the gigs you posted and the ones you answered."
+      />
     );
   }
 
   return (
-    <div className="container mx-auto px-4 py-6 max-w-2xl">
+    <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 md:py-10">
       {/* Back Button */}
       <Button variant="ghost" size="sm" asChild className="mb-4">
         <Link href="/gigs">
@@ -233,13 +187,13 @@ export default function MyGigsPage() {
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold">My Gigs</h1>
+          <h1 className="text-3xl leading-tight font-bold">My gigs</h1>
           <p className="text-gray-500 text-sm">Manage your gigs and responses</p>
         </div>
-        <Button asChild className="bg-green-600 hover:bg-green-700">
+        <Button asChild className="bg-primary hover:bg-york-red-dark text-white">
           <Link href="/gigs/create">
             <Plus className="w-4 h-4 mr-2" />
-            New Gig
+            New gig
           </Link>
         </Button>
       </div>
