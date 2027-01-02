@@ -390,6 +390,7 @@ class ApiClient {
       category: string;
       condition: string;
       images?: string[];
+      preferred_meetup_location?: string;
     }) => this.post<MarketplaceListing>("/marketplace", data),
 
     updateListing: (id: string, data: Partial<{
@@ -400,6 +401,7 @@ class ApiClient {
       condition: string;
       status: string;
       images: string[];
+      preferred_meetup_location: string;
     }>) => this.patch<MarketplaceListing>(`/marketplace/${id}`, data),
 
     deleteListing: (id: string) => this.delete<void>(`/marketplace/${id}`),

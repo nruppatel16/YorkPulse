@@ -28,6 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { PlaceField } from "@/components/PlacePicker";
 import { useUIStore } from "@/stores/ui";
 import { useCreateVaultPost } from "@/hooks/useVault";
 import { useCreateListing } from "@/hooks/useMarketplace";
@@ -75,6 +76,7 @@ export function CreateModal() {
   const [price, setPrice] = useState("");
   const [condition, setCondition] = useState("");
   const [images, setImages] = useState<string[]>([]);
+  const [meetup, setMeetup] = useState("");
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -102,6 +104,7 @@ export function CreateModal() {
     setPrice("");
     setCondition("");
     setImages([]);
+    setMeetup("");
     setVaultImages([]);
   };
 
@@ -229,6 +232,7 @@ const handleVaultImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) =>
           category,
           condition,
           images: images.length > 0 ? images : undefined,
+          preferred_meetup_location: meetup.trim() || undefined,
         });
         toast({ title: "Listing created" });
         handleClose();
@@ -425,6 +429,17 @@ const handleVaultImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) =>
                     </SelectContent>
                   </Select>
                 </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="meetup">Where to meet (optional)</Label>
+                <PlaceField
+                  id="meetup"
+                  value={meetup}
+                  onChange={setMeetup}
+                  placeholder="Any details, such as an entrance"
+                  meeting
+                />
               </div>
 
               {/* Image Upload */}

@@ -60,6 +60,7 @@ export interface MarketplaceListing {
   category: string;
   condition: string;
   images: string[];
+  preferred_meetup_location: string | null;
   status: "active" | "sold" | "reserved" | "deleted";
   seller: {
     id: string;

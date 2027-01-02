@@ -19,6 +19,7 @@ import {
   ImagePlus,
   Camera,
   Upload,
+  MapPin,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -43,6 +44,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { PlaceField } from "@/components/PlacePicker";
+import { SeeIn3D } from "@/components/SeeIn3D";
 import { useMarketplaceListing, useDeleteListing, useUpdateListing } from "@/hooks/useMarketplace";
 import { useUserRatingSummary } from "@/hooks/useReviews";
 import { useStartConversation } from "@/hooks/useMessaging";
@@ -83,6 +86,7 @@ function ListingDetailContent() {
   const [editCategory, setEditCategory] = useState("");
   const [editCondition, setEditCondition] = useState("");
   const [editImages, setEditImages] = useState<string[]>([]);
+  const [editMeetup, setEditMeetup] = useState("");
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [showPhotoMenu, setShowPhotoMenu] = useState(false);
   const [isCameraOpen, setIsCameraOpen] = useState(false);
@@ -111,6 +115,7 @@ function ListingDetailContent() {
     setEditCategory(listing.category);
     setEditCondition(listing.condition);
     setEditImages(listing.images || []);
+    setEditMeetup(listing.preferred_meetup_location || "");
     setIsEditing(true);
   };
 
@@ -125,6 +130,7 @@ function ListingDetailContent() {
           category: editCategory,
           condition: editCondition,
           images: editImages,
+          preferred_meetup_location: editMeetup.trim(),
         },
       });
       toast({ title: "Listing updated" });
@@ -355,6 +361,17 @@ function ListingDetailContent() {
                 </Select>
               </div>
 
+              <div className="space-y-2">
+                <Label htmlFor="edit-meetup">Where to meet (optional)</Label>
+                <PlaceField
+                  id="edit-meetup"
+                  value={editMeetup}
+                  onChange={setEditMeetup}
+                  placeholder="Any details, such as an entrance"
+                  meeting
+                />
+              </div>
+
               {/* Image management */}
               <div className="space-y-2">
                 <Label>Photos (up to 5)</Label>
@@ -437,6 +454,17 @@ function ListingDetailContent() {
           <div className="p-4 rounded-lg bg-white border border-gray-200">
             <p className="text-gray-700 whitespace-pre-wrap">{listing.description}</p>
           </div>
+
+          {/* Where to meet */}
+          {listing.preferred_meetup_location && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-gray-700">
+              <span className="flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-primary" />
+                Meet at {listing.preferred_meetup_location}
+              </span>
+              <SeeIn3D location={listing.preferred_meetup_location} />
+            </div>
+          )}
 
           {/* Posted Time */}
           <div className="flex items-center gap-2 text-sm text-gray-400">

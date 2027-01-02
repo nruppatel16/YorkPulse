@@ -57,6 +57,7 @@ export function useCreateListing() {
       category: string;
       condition: string;
       images?: string[];
+      preferred_meetup_location?: string;
     }) => api.marketplace.createListing(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["marketplace", "listings"] });
@@ -82,6 +83,7 @@ export function useUpdateListing() {
         condition: string;
         status: string;
         images: string[];
+        preferred_meetup_location: string;
       }>;
     }) => api.marketplace.updateListing(id, data),
     onSuccess: (_, { id }) => {
