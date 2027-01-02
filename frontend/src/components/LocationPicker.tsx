@@ -3,35 +3,17 @@
 import { useEffect, useState, useCallback } from "react";
 import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from "react-leaflet";
 import L from "leaflet";
-import { motion, AnimatePresence } from "framer-motion";
-import { MapPin, Navigation, X, ChevronDown } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { motion } from "framer-motion";
+import { Navigation, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { PlacePicker } from "@/components/PlacePicker";
+import { findPlace, placeLabel, placeNear, type CampusPlace } from "@/data/campusPlaces";
 import { cn } from "@/lib/utils";
 import { grayCanvasBaseUrl, grayCanvasReferenceUrl, GRAY_CANVAS_MAX_ZOOM } from "@/lib/mapTiles";
 
 // York University campus center coordinates
 const YORK_CENTER: [number, number] = [43.7735, -79.5019];
-const DEFAULT_ZOOM = 17;
-
-// Common York locations for quick selection (coordinates match yorkBuildings.ts)
-const YORK_LOCATIONS = [
-  { name: "Tait McKenzie Centre", lat: 43.77442, lng: -79.50956 },
-  { name: "Aviva Centre", lat: 43.77162, lng: -79.51210 },
-  { name: "Scott Library", lat: 43.77380, lng: -79.50380 },
-  { name: "Steacie Science Library", lat: 43.77250, lng: -79.50550 },
-  { name: "Student Centre", lat: 43.77635, lng: -79.49595 },
-  { name: "York Lanes Mall", lat: 43.77280, lng: -79.50080 },
-  { name: "Ross Building", lat: 43.77436, lng: -79.49315 },
-  { name: "Vari Hall", lat: 43.77310, lng: -79.50360 },
-  { name: "Lassonde Building", lat: 43.77410, lng: -79.49080 },
-  { name: "Bergeron Centre", lat: 43.77450, lng: -79.49050 },
-  { name: "Schulich School of Business", lat: 43.77700, lng: -79.49900 },
-  { name: "Central Square", lat: 43.77350, lng: -79.50350 },
-  { name: "Curtis Lecture Halls", lat: 43.77280, lng: -79.50200 },
-  { name: "York University Station", lat: 43.77420, lng: -79.49980 },
-  { name: "Pioneer Village Station", lat: 43.77806, lng: -79.51194 },
-];
+const DEFAULT_ZOOM = GRAY_CANVAS_MAX_ZOOM;
 
 // Custom pin marker with gradient
 const pinIcon = L.divIcon({
@@ -66,7 +48,7 @@ function RecenterControl({ position }: { position: [number, number] | null }) {
 
   const handleRecenter = useCallback(() => {
     if (position) {
-      map.flyTo(position, 17, { duration: 0.5 });
+      map.flyTo(position, DEFAULT_ZOOM, { duration: 0.5 });
     } else {
       map.flyTo(YORK_CENTER, DEFAULT_ZOOM, { duration: 0.5 });
     }
@@ -77,6 +59,7 @@ function RecenterControl({ position }: { position: [number, number] | null }) {
       <div className="leaflet-control">
         <motion.button
           whileTap={{ scale: 0.95 }}
+          type="button"
           onClick={handleRecenter}
           className="w-9 h-9 rounded-full bg-primary flex items-center justify-center shadow-md border border-white/20"
           title="Recenter map"
@@ -88,6 +71,18 @@ function RecenterControl({ position }: { position: [number, number] | null }) {
   );
 }
 
+// Moves the map when a building picked from the list would be off it or near the edge
+function FollowPin({ lat, lng }: { lat: number | null; lng: number | null }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (lat === null || lng === null) return;
+    if (!map.getBounds().pad(-0.2).contains([lat, lng])) map.panTo([lat, lng], { animate: false });
+  }, [map, lat, lng]);
+
+  return null;
+}
+
 interface LocationPickerProps {
   value: { lat: number | null; lng: number | null; name: string };
   onChange: (location: { lat: number | null; lng: number | null; name: string }) => void;
@@ -96,38 +91,19 @@ interface LocationPickerProps {
 
 export function LocationPicker({ value, onChange, className }: LocationPickerProps) {
   const [mounted, setMounted] = useState(false);
-  const [showQuickLocations, setShowQuickLocations] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
   const handleLocationSelect = (lat: number, lng: number) => {
-    // Find if it's near a known location
-    const nearbyLocation = YORK_LOCATIONS.find((loc) => {
-      const distance = Math.sqrt(
-        Math.pow(loc.lat - lat, 2) + Math.pow(loc.lng - lng, 2)
-      );
-      return distance < 0.0005; // ~50 meters
-    });
-
-    // If clicking on map, use nearby location name or "Custom Location"
-    // This ensures the name always matches the pin position
-    onChange({
-      lat,
-      lng,
-      name: nearbyLocation?.name || "Custom Location",
-    });
-    setShowQuickLocations(false);
+    // Name the pin after the building it is on, so the name always matches the position
+    const place = placeNear(lat, lng);
+    onChange({ lat, lng, name: place ? placeLabel(place) : "Custom Location" });
   };
 
-  const handleQuickLocationSelect = (loc: typeof YORK_LOCATIONS[0]) => {
-    onChange({
-      lat: loc.lat,
-      lng: loc.lng,
-      name: loc.name,
-    });
-    setShowQuickLocations(false);
+  const handlePlacePick = (place: CampusPlace) => {
+    onChange({ lat: place.lat, lng: place.lng, name: placeLabel(place) });
   };
 
   const handleClearLocation = () => {
@@ -166,64 +142,14 @@ export function LocationPicker({ value, onChange, className }: LocationPickerPro
         )}
       </div>
 
-      {/* Quick location selector */}
-      <div className="relative">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => setShowQuickLocations(!showQuickLocations)}
-          className="w-full justify-between bg-white border-gray-200 hover:bg-gray-100 hover:border-primary/50"
-        >
-          <span className="flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-primary" />
-            <span className="text-gray-700">Quick locations</span>
-          </span>
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-400">York campus</span>
-            <ChevronDown className={cn("w-4 h-4 text-gray-500 transition-transform", showQuickLocations && "rotate-180")} />
-          </div>
-        </Button>
-
-        <AnimatePresence>
-          {showQuickLocations && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              className="absolute z-50 w-full mt-2 backdrop-blur-xl bg-white border border-gray-200 rounded-xl shadow-xl overflow-hidden max-h-64 overflow-y-auto"
-            >
-              {YORK_LOCATIONS.map((loc) => (
-                <button
-                  key={loc.name}
-                  type="button"
-                  onClick={() => handleQuickLocationSelect(loc)}
-                  className={cn(
-                    "w-full px-4 py-3 text-left text-sm hover:bg-gray-50 transition-colors flex items-center gap-3 border-b border-gray-200 last:border-0",
-                    value.name === loc.name && "bg-primary/10"
-                  )}
-                >
-                  <div className={cn(
-                    "w-2 h-2 rounded-full",
-                    value.name === loc.name ? "bg-primary" : "bg-gray-300"
-                  )} />
-                  <span className={cn(
-                    value.name === loc.name ? "text-primary" : "text-gray-700"
-                  )}>
-                    {loc.name}
-                  </span>
-                </button>
-              ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+      {/* Every building on campus, by name or code */}
+      <PlacePicker selected={findPlace(value.name)} onPick={handlePlacePick} />
 
       {/* Map */}
       <div className="relative isolate h-64 rounded-xl overflow-hidden border border-gray-200">
         <MapContainer
           center={position || YORK_CENTER}
-          zoom={position ? 17 : DEFAULT_ZOOM}
+          zoom={DEFAULT_ZOOM}
           className="w-full h-full"
           style={{ background: "#ffffff" }}
           zoomControl={false}
@@ -237,6 +163,7 @@ export function LocationPicker({ value, onChange, className }: LocationPickerPro
 
           <ClickHandler onLocationSelect={handleLocationSelect} />
           <RecenterControl position={position} />
+          <FollowPin lat={value.lat} lng={value.lng} />
 
           {position && <Marker position={position} icon={pinIcon} />}
         </MapContainer>

@@ -31,6 +31,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { QuestLocationMapWrapper } from "@/components/QuestLocationMapWrapper";
+import { SeeIn3D } from "@/components/SeeIn3D";
 import { Button } from "@/components/ui/button";
 import { SignInPrompt } from "@/components/page";
 import { Badge } from "@/components/ui/badge";
@@ -412,6 +413,9 @@ function QuestDetailContent() {
           <div className="flex items-center gap-3 text-sm text-gray-500 mb-3">
             <MapPin className="w-5 h-5 text-primary" />
             <span>{quest.location}</span>
+            <span className="ml-auto shrink-0">
+              <SeeIn3D location={quest.location} />
+            </span>
           </div>
           {quest.latitude && quest.longitude && (
             <QuestLocationMapWrapper

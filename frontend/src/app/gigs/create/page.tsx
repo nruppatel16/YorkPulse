@@ -29,6 +29,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { PlaceField } from "@/components/PlacePicker";
 import { useCreateGig } from "@/hooks/useGigs";
 import { useAuthStore } from "@/stores/auth";
 import { useToast } from "@/hooks/use-toast";
@@ -311,13 +312,22 @@ function CreateGigContent() {
                 Online
               </Button>
             </div>
-            <Input
-              placeholder="Location details (e.g., Scott Library, Near Keele Station)"
-              value={locationDetails}
-              onChange={(e) => setLocationDetails(e.target.value)}
-              maxLength={200}
-              className="bg-white border-gray-200"
-            />
+            {locations.includes("on_campus") ? (
+              <PlaceField
+                id="location-details"
+                value={locationDetails}
+                onChange={setLocationDetails}
+                placeholder="Room or other details (optional)"
+              />
+            ) : (
+              <Input
+                placeholder="Location details (e.g., Near Keele Station)"
+                value={locationDetails}
+                onChange={(e) => setLocationDetails(e.target.value)}
+                maxLength={200}
+                className="bg-white border-gray-200"
+              />
+            )}
           </div>
 
           {/* Deadline (only for need_help) */}

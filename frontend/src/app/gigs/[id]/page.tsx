@@ -58,6 +58,7 @@ import { useStartConversation } from "@/hooks/useMessaging";
 import { useAuthStore } from "@/stores/auth";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { SeeIn3D } from "@/components/SeeIn3D";
 import type { GigCategory, GigLocation, Gig } from "@/types";
 
 const categoryConfig: Record<GigCategory, { label: string; icon: typeof GraduationCap }> = {
@@ -332,6 +333,7 @@ function GigDetailContent() {
               )}
             </div>
           )}
+          {gig.location === "on_campus" && <SeeIn3D location={gig.location_details} />}
           {gig.deadline && (
             <div className="flex items-center gap-2">
               <Calendar className="w-4 h-4 text-primary" />
