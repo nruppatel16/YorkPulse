@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { ActivityTracker } from "@/components/ActivityTracker";
 import { HideForSandbox, SandboxGate } from "@/components/sandbox/SandboxGate";
-import { CreateModal } from "@/components/modals/CreateModal";
 import { FloatingActionButton } from "@/components/FloatingActionButton";
 import { api } from "@/services/api";
 import { useAuthStore } from "@/stores/auth";
@@ -129,7 +128,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
       </HideForSandbox>
       <SandboxGate>{children}</SandboxGate>
       <HideForSandbox>
-        <CreateModal />
         <FloatingActionButton />
         <PushNotificationPrompt />
       </HideForSandbox>
